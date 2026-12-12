@@ -2,7 +2,7 @@
 titel: TipTopTa
 beschrijving: Klanttevredenheid op een kaartje bij de kassa.
 groep: Applicaties
-beeld: tiptopta.jpg
+beeld: tiptopta.png
 volgorde: 3
 ---
 
