@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TipTopTa · Vincent</title>
+<meta name="description" content="Klanttevredenheid op een kaartje bij de kassa.">
+<meta name="theme-color" content="#161514">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Vincent" href="feed.xml">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+
+<header class="kop">
+  <a class="merk" href="index.html"><img class="stip" src="logo.svg" alt="" width="22" height="22">Vincent</a>
+  <nav class="menu">
+    <a href="index.html">Stukken</a>
+    <a href="projecten.html">Projecten</a>
+    <a href="over.html">Over</a>
+    <a href="nu.html">Nu</a>
+  </nav>
+</header>
+
+<main>
+<article class="stuk">
+<p class="label"><a href="projecten.html">← Projecten</a></p>
+<h1>TipTopTa</h1>
+<figure><img src="beeld/tiptopta.jpg" alt="Beeld van TipTopTa"></figure>
+<p>Bij de kassa staat een kaartje met een QR-code. Wie hem scant, krijgt één vraag met een schaal van 1 tot 5, een vak voor een tip en een vak voor een top. Daarna komt "Ta!" als bedankje, en af en toe wint iemand iets uit de winkel.</p>
+<figure><video controls preload="none" poster="beeld/tiptopta-film.jpg" src="beeld/tiptopta.mp4"></video><figcaption>Veertig seconden, zonder geluid. De winkel en de antwoorden zijn verzonnen.</figcaption></figure>
+<h3>Voor de klant</h3>
+<figure><img src="beeld/tiptopta-telefoon.jpg" alt="Drie schermen op telefoonbreedte: het formulier met score 5, een tip en een top ingevuld; het bedankje Ta! met een prijscode; en het formulier in de donkere stand" loading="lazy"></figure>
+<p>Het moet in een halve minuut kunnen, staand bij de kassa. Geen app, geen inlog, geen naam. Alleen de score is verplicht.</p>
+<h3>Voor de winkel</h3>
+<figure><img src="beeld/tiptopta-dashboard.jpg" alt="Het dashboard: vier tegels met aantal antwoorden, gemiddelde, tips en open prijzen, daaronder de verdeling van de scores, de antwoorden per week en de lijsten met tips en tops" loading="lazy"></figure>
+<p>De winkel ziet wat er speelt, zonder te zien van wie het komt. Van een antwoord blijft over: de datum, de score, de tip en de top.</p>
+<p>Eén kleine server in Python. De antwoorden staan in een CSV-bestand.</p>
+</article>
+</main>
+
+<footer>
+  <p class="label">Statische HTML. Geen cookies, geen tracking. <a href="feed.xml">Feed</a></p>
+</footer>
+
+</body>
+</html>

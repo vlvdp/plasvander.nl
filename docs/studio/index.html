@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Data Field Studio · Vincent</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family:"IBM Plex Sans"; src:url("../fonts/IBMPlexSans.woff2") format("woff2"); font-weight:100 700; font-display:swap; }
+  @font-face { font-family:"Liberation Mono"; src:url("../fonts/LiberationMono-Regular.ttf") format("truetype"); font-display:swap; }
+  /* Kleuren en vorm van de site: Gruvbox Zwart, rechte hoeken, één accent */
+  :root { --bg:#161514; --panel:#0b0c0c; --line:#4a433e; --text:#ebdbb2; --mute:#998b78; --acc:#fb4a35; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 "IBM Plex Sans", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { font-size:17px; margin:0; }
+  header span { color:var(--mute); font-size:13px; }
+  main { display:grid; grid-template-columns:290px 1fr 310px; gap:16px; padding:16px; align-items:start; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:0; padding:14px; }
+  .panel + .panel { margin-top:14px; }
+  h2 { font:400 12px "Liberation Mono", ui-monospace, monospace; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--mute); margin:10px 0 4px; }
+  label.chk { display:flex; align-items:center; gap:8px; color:var(--text); font-size:13px; }
+  select, input[type=text], input[type=number], textarea {
+    width:100%; background:#161514; color:var(--text); border:1px solid var(--line); border-radius:0; padding:7px 8px; font:inherit; }
+  textarea { height:110px; font:11px/1.35 ui-monospace, Menlo, monospace; resize:vertical; }
+  input[type=range] { width:100%; }
+  button { background:#1f1e1c; color:var(--text); border:1px solid var(--line); border-radius:0; padding:7px 10px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#161514; font-weight:600; }
+  button:disabled { opacity:.35; cursor:default; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .bezel { padding:22px; border-radius:50%; background:radial-gradient(circle at 30% 25%, #4a433e, #0b0c0c 70%); box-shadow:0 12px 40px #0009; }
+  canvas { display:block; border-radius:50%; cursor:pointer; }
+  .hint { color:var(--mute); font-size:12px; text-align:center; max-width:460px; }
+  .rows { display:flex; flex-direction:column; gap:6px; }
+  .rowitem { display:flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:0; cursor:pointer; }
+  .rowitem.sel { border-color:var(--acc); background:#2a1612; }
+  .rowitem .nm { flex:1; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rowitem button { padding:2px 7px; }
+  .sw { display:flex; flex-wrap:wrap; gap:5px; }
+  .sw div { width:24px; height:24px; border-radius:0; border:2px solid transparent; cursor:pointer; outline:1px solid var(--line); }
+  .sw div.on { border-color:#fff; outline-color:var(--acc); }
+  .sw div.dyn { background:conic-gradient(#00aaff,#00c853,#ff9100,#ff1744,#00aaff); }
+  .simrow { display:flex; align-items:center; gap:8px; }
+  .simrow span { font-variant-numeric:tabular-nums; min-width:58px; text-align:right; color:var(--mute); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  small { color:var(--mute); }
+</style>
+</head>
+<body>
+<header><a href="../data-field-studio.html" style="color:var(--acc);text-decoration:none;font:12px 'Liberation Mono',ui-monospace,monospace;letter-spacing:.06em">← VINCENT</a><h1>Data Field Studio</h1><span>Ontwerp hardloopscherm voor Garmin Forerunner · klik op vak om te bewerken</span></header>
+<main>
+  <div>
+    <div class="panel">
+      <h2>Horloge</h2>
+      <select id="device"></select>
+      <small id="devinfo"></small>
+      <label>Achtergrond</label>
+      <select id="bg"><option value="black">Zwart</option><option value="white">Wit</option></select>
+      <label class="chk"><input type="checkbox" id="dividers"> Scheidingslijnen</label>
+      <label>Rand-boog</label>
+      <select id="arc">
+        <option value="none">Geen</option>
+        <option value="hrZone">Hartslagzone</option>
+        <option value="target">Voortgang doelafstand</option>
+        <option value="lap">Voortgang ronde (1 km)</option>
+        <option value="seilerTime">Tijd per Seiler-zone (ring)</option>
+      </select>
+    </div>
+    <div class="panel">
+      <h2>Doelen &amp; profiel</h2>
+      <div class="two">
+        <div><label>Doelafstand (km)</label><input type="number" id="targetDist" step="0.1" min="0.1"></div>
+        <div><label>Doeltempo (m:ss)</label><input type="text" id="targetPace"></div>
+      </div>
+      <label>Max hartslag</label><input type="number" id="maxHr" min="120" max="230">
+      <label>Seiler-grenzen (slagen per minuut): zone 2 vanaf en zone 3 vanaf</label>
+      <div class="two"><input type="number" id="s1" min="60" max="229"><input type="number" id="s2" min="61" max="230"></div>
+      <small id="pct"></small>
+    </div>
+    <div class="panel">
+      <h2>Startpunten</h2>
+      <div class="btns" id="presets"></div>
+    </div>
+    <div class="panel">
+      <h2>Ontwerp opslaan / delen</h2>
+      <textarea id="json" spellcheck="false"></textarea>
+      <div class="btns" style="margin-top:8px">
+        <button class="primary" id="copy">Kopieer ontwerp</button>
+        <button id="download">Download design.json</button>
+        <button id="import">Laad uit tekstvak</button>
+      </div>
+      <small id="msg"></small>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="bezel"><canvas id="cv"></canvas></div>
+    <div class="panel" style="width:100%;max-width:520px">
+      <h2>Simulatie</h2>
+      <div class="simrow">
+        <button id="play">▶︎</button>
+        <input type="range" id="scrub" min="0" max="5400" value="900">
+        <span id="simt"></span>
+      </div>
+      <div class="hint" style="margin-top:8px">Nepdata van rustige duurloop (~5:20/km). Fonts op echt horloge wijken iets af; indeling en verhoudingen kloppen.</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Rijen</h2>
+      <div class="rows" id="rows"></div>
+      <div class="btns" style="margin-top:8px"><button id="addrow">+ Rij</button></div>
+    </div>
+    <div class="panel" id="rowpanel">
+      <h2>Geselecteerde rij</h2>
+      <label>Aantal vakken</label>
+      <div class="btns" id="ncells"></div>
+      <label>Hoogte <span id="wval"></span></label>
+      <input type="range" id="weight" min="0.3" max="3" step="0.1">
+    </div>
+    <div class="panel" id="cellpanel">
+      <h2>Geselecteerd vak</h2>
+      <label>Metriek</label>
+      <select id="metric"></select>
+      <small id="mnote"></small>
+      <label class="chk"><input type="checkbox" id="showLabel"> Label tonen</label>
+      <label>Grootte waarde</label>
+      <select id="size"><option value="1">Maximaal</option><option value="0.8">Middel</option><option value="0.62">Klein</option></select>
+      <div class="sw" id="colors" style="display:none"></div>
+      <label class="chk" id="fillwrap"><input type="checkbox" id="fill"> Zonekleur als achtergrond (uit = gekleurd getal)</label>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---------- Devices (resolutie = echte pixels; id = Connect IQ product id) ----------
+const DEVICES = [
+  ['fr55','Forerunner 55',208,'MIP'], ['fr165','Forerunner 165',390,'AMOLED'],
+  ['fr245','Forerunner 245',240,'MIP'], ['fr255s','Forerunner 255S',218,'MIP'], ['fr255','Forerunner 255',260,'MIP'],
+  ['fr265s','Forerunner 265S',360,'AMOLED'], ['fr265','Forerunner 265',416,'AMOLED'],
+  ['fr57042mm','Forerunner 570 (42mm)',416,'AMOLED'], ['fr57047mm','Forerunner 570 (47mm)',454,'AMOLED'],
+  ['fr945','Forerunner 945',240,'MIP'], ['fr955','Forerunner 955',260,'MIP'],
+  ['fr965','Forerunner 965',454,'AMOLED'], ['fr970','Forerunner 970',454,'AMOLED'],
+];
+
+// ---------- Kleuren = Graphics.COLOR_* van Connect IQ ----------
+const COLORS = { white:'#ffffff', ltgray:'#aaaaaa', dkgray:'#555555', red:'#ff0000', orange:'#ff5500', yellow:'#ffaa00',
+  green:'#00ff00', dkgreen:'#00aa00', blue:'#00aaff', dkblue:'#0000ff', purple:'#aa00ff', pink:'#ff00ff' };
+const ZONE_COL = ['#555555','#aaaaaa','#00aaff','#00aa00','#ff5500','#ff0000'];
+
+// ---------- Metrieken ----------
+const fT = s => { s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+const fP = p => (!isFinite(p) || p>1200) ? '--:--' : fT(p);
+const M = {
+  timer:     {g:'Basis', n:'Tijd', l:'TIJD', v:d=>fT(d.t)},
+  distance:  {g:'Basis', n:'Afstand', l:'KM', v:d=>d.dist.toFixed(2)},
+  clock:     {g:'Basis', n:'Kloktijd', l:'KLOK', v:d=>d.clock},
+  calories:  {g:'Basis', n:'Calorieën', l:'KCAL', v:d=>Math.round(d.kcal)},
+  pace:      {g:'Tempo', n:'Tempo (nu)', l:'TEMPO', v:d=>fP(d.pace)},
+  pace30:    {g:'Tempo', n:'Tempo 30 s gemiddeld', l:'TEMPO 30S', v:d=>fP(d.pace30), calc:1},
+  avgPace:   {g:'Tempo', n:'Gemiddeld tempo', l:'GEM TEMPO', v:d=>fP(d.avgPace)},
+  lapPace:   {g:'Ronde', n:'Rondetempo', l:'RONDETEMPO', v:d=>fP(d.lapPace), calc:1},
+  lapDist:   {g:'Ronde', n:'Ronde-afstand', l:'RONDE KM', v:d=>d.lapDist.toFixed(2), calc:1},
+  lapTime:   {g:'Ronde', n:'Rondetijd', l:'RONDETIJD', v:d=>fT(d.lapTime), calc:1},
+  lastLap:   {g:'Ronde', n:'Tempo vorige ronde', l:'VORIGE RONDE', v:d=>fP(d.lastLap), calc:1},
+  lapNo:     {g:'Ronde', n:'Rondenummer', l:'RONDE', v:d=>d.lapNo, calc:1},
+  hr:        {g:'Hartslag', n:'Hartslag', l:'HARTSLAG', v:d=>Math.round(d.hr), dyn:'zone'},
+  hrZone:    {g:'Hartslag', n:'Hartslagzone (bv. 3.4)', l:'ZONE', v:d=>d.zone.toFixed(1), dyn:'zone'},
+  hrPct:     {g:'Hartslag', n:'% van max hartslag', l:'% MAX', v:d=>Math.round(d.hrPct*100), dyn:'zone'},
+  seiler:    {g:'Hartslag', n:'Seiler-zone (1-2-3) met % max', l:d=>'ZONE '+d.sz, v:d=>Math.round(d.hrPct*100)+'%', dyn:'seiler', note:'Driezonemodel Seiler: groen onder eerste drempel, geel ertussen, rood boven tweede drempel. Grenzen links instelbaar.'},
+  zoneBar:   {g:'Hartslag', n:'Balk: tijd per Seiler-zone', l:'% TIJD IN ZONE', v:d=>'', bar:1, calc:1, note:'Hele rij kleurt groen/geel/rood naar aandeel looptijd per zone, met percentages. Werkt best als eigen smalle rij met 1 vak.'},
+  avgHr:     {g:'Hartslag', n:'Gemiddelde hartslag', l:'GEM HS', v:d=>Math.round(d.avgHr)},
+  maxHrSeen: {g:'Hartslag', n:'Hoogste hartslag', l:'MAX HS', v:d=>Math.round(d.maxHrSeen)},
+  cadence:   {g:'Looptechniek', n:'Cadans', l:'CADANS', v:d=>Math.round(d.cad)},
+  avgCadence:{g:'Looptechniek', n:'Gemiddelde cadans', l:'GEM CADANS', v:d=>Math.round(d.avgCad)},
+  stepLen:   {g:'Looptechniek', n:'Staplengte (m)', l:'STAP M', v:d=>d.step.toFixed(2), calc:1},
+  power:     {g:'Looptechniek', n:'Vermogen (W)', l:'WATT', v:d=>Math.round(d.pow), note:'Alleen op horloges met loopvermogen (255/265/955/965 en nieuwer).'},
+  altitude:  {g:'Hoogte', n:'Hoogte (m)', l:'HOOGTE', v:d=>Math.round(d.alt)},
+  ascent:    {g:'Hoogte', n:'Totale stijging (m)', l:'STIJGING', v:d=>Math.round(d.asc)},
+  finish:    {g:'Doel', n:'Verwachte eindtijd', l:'EINDTIJD', v:d=>fT(d.finish), calc:1},
+  remaining: {g:'Doel', n:'Resterende afstand', l:'NOG KM', v:d=>d.remaining.toFixed(2), calc:1},
+  deltaPace: {g:'Doel', n:'Tempo t.o.v. doel (s/km)', l:'± DOEL', v:d=>(d.deltaPace>0?'+':'')+Math.round(d.deltaPace), dyn:'delta', calc:1},
+  ahead:     {g:'Doel', n:'Voorsprong / achterstand', l:'VOOR/ACHTER', v:d=>(d.ahead>0?'+':'-')+fT(Math.abs(d.ahead)), dyn:'ahead', calc:1},
+};
+
+// ---------- Simulatie (vooraf berekend, per seconde) ----------
+const SIM = (() => { const N=5401, a=[]; let dist=0, hrSum=0, hrMax=0, cadSum=0, asc=0, prevAlt=null, lapStartT=0, lapStartD=0, lapNo=1, lastLap=NaN;
+  for (let t=0;t<N;t++){ const pace=320+12*Math.sin(t/47)+6*Math.sin(t/11)+t/400, sp=1000/pace; if(t) dist+=sp;
+    const hr=128+30*(1-Math.exp(-t/240))+t/260+3*Math.sin(t/23), cad=172+3*Math.sin(t/17), alt=12+8*Math.sin(t/200);
+    hrSum+=hr; hrMax=Math.max(hrMax,hr); cadSum+=cad; if(prevAlt!==null&&alt>prevAlt) asc+=alt-prevAlt; prevAlt=alt;
+    if (dist-lapStartD>=1000){ lastLap=(t-lapStartT); lapStartT=t; lapStartD=dist; lapNo++; }
+    a.push({t,pace,sp,dist,hr,cad,alt,asc,avgHr:hrSum/(t+1),hrMax,avgCad:cadSum/(t+1),pow:285+22*Math.sin(t/47+1),lapStartT,lapStartD,lapNo,lastLap}); }
+  return a; })();
+function zoneTimes(t){ const z=[0,0,0]; for(let i=1;i<=t&&i<SIM.length;i++){ const p=SIM[i].hr/state.maxHr*100; z[p<state.s1?0:p<state.s2?1:2]++; } return z; }
+function sample(t){ const s=SIM[Math.min(SIM.length-1,Math.max(0,Math.floor(t)))], km=s.dist/1000, tp=state.targetPace, td=state.targetDist;
+  const t0=Math.max(0,s.t-30), d30=s.dist-SIM[t0].dist, lapD=(s.dist-s.lapStartD)/1000, lapT=s.t-s.lapStartT;
+  const avgPace=km>0.01?s.t/km:NaN, hrPct=s.hr/state.maxHr, zone=Math.min(5.9,Math.max(0,(hrPct-0.5)/0.1+1));
+  const d=new Date(2026,0,1,7,30,0); d.setSeconds(s.t);
+  return { t:s.t, dist:km, pace:s.pace, pace30:d30>1?(s.t-t0)/(d30/1000):NaN, avgPace, lapPace:lapD>0.01?lapT/lapD:NaN, lapDist:lapD, lapTime:lapT,
+    lastLap:s.lastLap, lapNo:s.lapNo, hr:s.hr, zone, hrPct, sz:hrPct*100<state.s1?1:hrPct*100<state.s2?2:3, avgHr:s.avgHr, maxHrSeen:s.hrMax, cad:s.cad, avgCad:s.avgCad,
+    zt:zoneTimes(s.t), step:s.sp/(s.cad/60), pow:s.pow, alt:s.alt, asc:s.asc, kcal:s.t*0.2,
+    clock:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,
+    finish:isFinite(avgPace)?avgPace*td:tp*td, remaining:Math.max(0,td-km), deltaPace:s.pace-tp, ahead:s.t-km*tp }; }
+
+// ---------- State ----------
+const cell = (metric, o={}) => Object.assign({metric, label:true, color:'white', fill:false, size:1}, o);
+const PRESETS = {
+  'Seiler Zones': { arc:'seilerTime', rows:[ {weight:1,cells:[cell('cadence'),cell('power')]}, {weight:1.5,cells:[cell('seiler',{color:'dyn',fill:true}),cell('hr')]}, {weight:1,cells:[cell('timer'),cell('distance')]} ] },
+  'Klassiek': { arc:'none', rows:[ {weight:1,cells:[cell('timer')]}, {weight:1.5,cells:[cell('pace'),cell('hr',{color:'dyn'})]}, {weight:1,cells:[cell('distance')]} ] },
+  'Race': { arc:'target', rows:[ {weight:0.9,cells:[cell('distance'),cell('timer')]}, {weight:1.6,cells:[cell('lapPace')]}, {weight:1.1,cells:[cell('deltaPace',{color:'dyn'}),cell('hr',{color:'dyn'})]}, {weight:0.9,cells:[cell('finish')]} ] },
+  'Hartslag': { arc:'hrZone', rows:[ {weight:0.9,cells:[cell('timer')]}, {weight:1.7,cells:[cell('hr',{color:'dyn',fill:true})]}, {weight:1.1,cells:[cell('pace'),cell('cadence')]}, {weight:0.9,cells:[cell('distance')]} ] },
+  'Seiler': { arc:'none', rows:[ {weight:0.9,cells:[cell('timer')]}, {weight:1.8,cells:[cell('seiler',{color:'dyn',fill:true})]}, {weight:1.1,cells:[cell('pace'),cell('hr')]}, {weight:0.9,cells:[cell('distance')]} ] },
+  'Techniek': { arc:'lap', rows:[ {weight:0.9,cells:[cell('lapNo'),cell('lapTime')]}, {weight:1.3,cells:[cell('pace30'),cell('cadence')]}, {weight:1.3,cells:[cell('stepLen'),cell('power')]}, {weight:0.9,cells:[cell('hr',{color:'dyn'})]} ] },
+};
+// standaard: het veld Seiler Zones. Grenzen staan als % van max (s1, s2) in het ontwerp; de vuistregel is 82% en 88%.
+// Vul je eigen maximale hartslag en drempels in onder Doelen & profiel.
+let state = { device:'fr955', bg:'black', dividers:true, targetDist:10, targetPace:330, maxHr:190, s1:82, s2:88, ...structuredClone(PRESETS['Seiler Zones']) };
+try { const s=JSON.parse(localStorage.getItem('dfstudio')); if (s && s.rows) state=Object.assign(state,s); } catch(e){}
+let sel = {r:1, c:0}, simT = 900, playing = false;
+
+// ---------- Tekenen ----------
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d'), S=440, FONT='"Roboto Condensed","Arial Narrow","Helvetica Neue",sans-serif';
+(() => { const dpr=window.devicePixelRatio||1; cv.width=cv.height=S*dpr; cv.style.width=cv.style.height=S+'px'; ctx.scale(dpr,dpr); })();
+let hit = [];
+function layout(){ const R=S/2, inset=state.arc==='none'?S*0.02:S*0.06, r=R-inset, tot=state.rows.reduce((a,x)=>a+x.weight,0);
+  const top=inset, H=S-2*inset, chord=y=>{ const dy=Math.abs(y-R); return dy>=r?0:Math.sqrt(r*r-dy*dy); };
+  let y=top; const out=[];
+  state.rows.forEach((row,ri)=>{ const h=H*row.weight/tot, y0=y, y1=y+h; y=y1; let cy0=y0, cy1=y1;
+    if (y1<=R) { if(ri===0) cy0=y0+h*0.32; } else if (y0>=R) { if(ri===state.rows.length-1) cy1=y1-h*0.32; }
+    else { if(ri===0) cy0=y0+h*0.12; if(ri===state.rows.length-1) cy1=y1-h*0.12; }
+    const hw=Math.min(chord(cy0),chord(cy1))*0.97, n=row.cells.length, w=2*hw/n;
+    out.push({ri,y0,y1,lineHw:chord(y1),maxHw:(y0<R&&y1>R)?r:Math.max(chord(y0),chord(y1)), cells:row.cells.map((c,ci)=>({ri,ci,x:R-hw+ci*w,y:cy0,w,h:cy1-cy0,fy0:y0,fy1:y1})) }); });
+  return out; }
+const SEILER_COL=[null,'#00aa00','#ffff00','#ff0000'];
+const lum=h=>(0.299*parseInt(h.slice(1,3),16)+0.587*parseInt(h.slice(3,5),16)+0.114*parseInt(h.slice(5,7),16))/255;
+function drawBar(b,row,d){ const R=S/2, one=row.cells.length===1, x0=one?R-row.maxHw:b.x, w=one?2*row.maxHw:b.w, y0=b.fy0, bh=b.fy1-b.fy0, tot=d.zt[0]+d.zt[1]+d.zt[2];
+  if(!tot) return; let x=x0; ctx.textAlign='center'; ctx.textBaseline='middle'; const fs=Math.min(b.h*0.7,S*0.075); ctx.font=`700 ${fs}px ${FONT}`;
+  d.zt.forEach((z,i)=>{ const sw=w*z/tot; if(sw<=0) return; ctx.fillStyle=SEILER_COL[i+1]; ctx.fillRect(x-(i===0&&one?S:0),y0,sw+(i===0&&one?S:0)+(x+sw>=x0+w-0.5&&one?S:0),bh); const t=String(Math.round(100*z/tot));
+    if(ctx.measureText(t).width<sw-6){ ctx.fillStyle=lum(SEILER_COL[i+1])>0.5?'#000':'#fff'; ctx.fillText(t,x+sw/2,b.y+b.h/2+fs*0.05); } x+=sw; }); }
+function dynColor(m,d,fg){ if(m.dyn==='seiler') return SEILER_COL[d.sz]; if(m.dyn==='zone') return ZONE_COL[Math.floor(d.zone)]; if(m.dyn==='delta') return d.deltaPace<=0?'#00aa00':'#ff0000';
+  if(m.dyn==='ahead') return d.ahead<=0?'#00aa00':'#ff0000'; return fg; }
+function draw(){ const d=sample(simT), R=S/2, bg=state.bg==='white'?'#fff':'#000', fg=state.bg==='white'?'#000':'#fff', mute=state.bg==='white'?'#555':'#aaa';
+  ctx.save(); ctx.clearRect(0,0,S,S); ctx.beginPath(); ctx.arc(R,R,R,0,7); ctx.clip(); ctx.fillStyle=bg; ctx.fillRect(0,0,S,S);
+  const L=layout(); hit=[];
+  // gelijke styling: één labelgrootte voor heel scherm, één waardegrootte per groep gelijke rijen (zelfde hoogte + aantal vakken)
+  const LH=Math.min(S*0.05,...L.map(r=>r.cells[0].h*0.28)), grp={};
+  L.forEach(row=>{ const sr=state.rows[row.ri]; row.lh=sr.cells.some(c=>c.label)?LH:0; row.k=sr.weight+'|'+sr.cells.length;
+    row.cells.forEach(b=>{ if(M[sr.cells[b.ci].metric].bar) return; const txt=String(M[sr.cells[b.ci].metric].v(d)).replace(/\d/g,'0'), pad=b.w*0.11; let fs=(b.h-row.lh)*0.95;
+      ctx.font=`700 ${fs}px ${FONT}`; const tw=ctx.measureText(txt).width; if(tw>b.w-2*pad) fs*=(b.w-2*pad)/tw; grp[row.k]=Math.min(grp[row.k]||1e9,fs); }); });
+  // gevulde vakken eerst
+  L.forEach(row=>row.cells.forEach(b=>{ const c=state.rows[b.ri].cells[b.ci], m=M[c.metric]; if(!c.fill||c.metric!=='seiler') return;
+    const n=row.cells.length, fw=S/n; ctx.fillStyle=dynColor(m,d,'#555555'); ctx.fillRect(b.ci*fw,b.fy0,fw,b.fy1-b.fy0); }));
+  L.forEach((row,i)=>{ row.cells.forEach(b=>{ const c=state.rows[b.ri].cells[b.ci], m=M[c.metric]; hit.push(b);
+      if(m.bar){ drawBar(b,row,d); } else {
+      const isS=c.metric==='seiler'; let col=isS?dynColor(m,d,fg):fg;
+      let lab=mute; if(c.fill&&isS){ const bgc=dynColor(m,d,'#555555'); col=lab=lum(bgc)>0.5?'#000':'#fff'; }
+      const pad=b.w*0.11, lh=row.lh, vh=b.h-lh, txt=String(m.v(d));
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      if(c.label){ ctx.font=`600 ${lh*0.9}px ${FONT}`; ctx.fillStyle=lab; let l=typeof m.l==='function'?m.l(d):m.l; while(ctx.measureText(l).width>b.w-pad && l.length>3) l=l.slice(0,-1); ctx.fillText(l,b.x+b.w/2,b.y+lh*0.62); }
+      const fs=grp[row.k]*(c.size||1);
+      ctx.font=`700 ${fs}px ${FONT}`; ctx.fillStyle=col; ctx.fillText(txt,b.x+b.w/2,b.y+lh+vh/2+fs*0.04);
+      } if(state.dividers && b.ci>0){ ctx.strokeStyle=mute; ctx.globalAlpha=.5; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(b.x,b.fy0+4); ctx.lineTo(b.x,b.fy1-4); ctx.stroke(); ctx.globalAlpha=1; } });
+    if(state.dividers && i<L.length-1){ ctx.strokeStyle=mute; ctx.globalAlpha=.5; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(0,row.y1); ctx.lineTo(S,row.y1); ctx.stroke(); ctx.globalAlpha=1; } });
+  // rand-boog
+  const aw=S*0.032, ar=R-aw/2-1; ctx.lineWidth=aw; ctx.lineCap='butt';
+  if(state.arc==='hrZone'){ const a0=Math.PI*0.75, sw=Math.PI*1.5, z=Math.floor(d.zone);
+    for(let i=1;i<=5;i++){ ctx.globalAlpha=i===z?1:.28; ctx.strokeStyle=ZONE_COL[i]; ctx.beginPath(); ctx.arc(R,R,ar,a0+sw*(i-1)/5+0.012,a0+sw*i/5-0.012); ctx.stroke(); }
+    ctx.globalAlpha=1; const f=Math.min(1,Math.max(0,(d.zone-1)/5)), a=a0+sw*f; ctx.strokeStyle=fg; ctx.lineWidth=aw*1.5; ctx.beginPath(); ctx.arc(R,R,ar-aw*0.2,a-0.018,a+0.018); ctx.stroke(); }
+  if(state.arc==='target'||state.arc==='lap'){ const f=state.arc==='target'?Math.min(1,d.dist/state.targetDist):Math.min(1,d.lapDist);
+    ctx.globalAlpha=.25; ctx.strokeStyle=mute; ctx.beginPath(); ctx.arc(R,R,ar,0,7); ctx.stroke(); ctx.globalAlpha=1;
+    ctx.strokeStyle=COLORS.blue; ctx.beginPath(); ctx.arc(R,R,ar,-Math.PI/2,-Math.PI/2+f*2*Math.PI); ctx.stroke(); }
+  if(state.arc==='seilerTime'){ const tot=d.zt[0]+d.zt[1]+d.zt[2]; ctx.lineWidth=aw*1.3; const rr=R-aw*0.65-1;
+    if(!tot){ ctx.globalAlpha=.25; ctx.strokeStyle=mute; ctx.beginPath(); ctx.arc(R,R,rr,0,7); ctx.stroke(); ctx.globalAlpha=1; }
+    else { // rood vanaf 12 uur met de klok mee, geel vanaf 12 uur tegen de klok in, groen de rest
+      const top=-Math.PI/2, aR=2*Math.PI*d.zt[2]/tot, aY=2*Math.PI*d.zt[1]/tot;
+      const seg=(i,a,e)=>{ if(e-a<1e-6) return; ctx.strokeStyle=SEILER_COL[i]; ctx.beginPath(); ctx.arc(R,R,rr,a,e); ctx.stroke(); };
+      seg(1,top+aR,top+2*Math.PI-aY); seg(2,top-aY,top); seg(3,top,top+aR); } }
+  // selectie
+  const b=hit.find(h=>h.ri===sel.r&&h.ci===sel.c); if(b){ ctx.setLineDash([5,4]); ctx.strokeStyle='#fb4a35'; ctx.lineWidth=2; ctx.strokeRect(b.x+2,b.y+2,b.w-4,b.h-4); ctx.setLineDash([]); }
+  ctx.restore(); document.getElementById('simt').textContent=fT(simT); }
+cv.addEventListener('click',e=>{ const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const b=hit.find(h=>y>=h.fy0&&y<h.fy1&&x>=h.x&&x<h.x+h.w) || hit.find(h=>y>=h.fy0&&y<h.fy1); if(b){ sel={r:b.ri,c:b.ci}; refresh(); } });
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const parsePace=s=>{ const m=/^(\d+):(\d{1,2})$/.exec(s.trim()); return m?(+m[1]*60+ +m[2]):null; };
+function curRow(){ return state.rows[sel.r]; } function curCell(){ return curRow() && curRow().cells[sel.c]; }
+function refresh(){ if(!state.rows.length) state.rows.push({weight:1,cells:[cell('timer')]});
+  sel.r=Math.min(sel.r,state.rows.length-1); sel.c=Math.min(sel.c,curRow().cells.length-1);
+  localStorage.setItem('dfstudio',JSON.stringify(state)); $('json').value=JSON.stringify(state);
+  const dv=DEVICES.find(x=>x[0]===state.device); $('devinfo').textContent=`${dv[2]}×${dv[2]} px · ${dv[3]}`+(dv[3]==='MIP'?' · 64 kleuren':'');
+  $('device').value=state.device; $('bg').value=state.bg; $('dividers').checked=state.dividers; $('arc').value=state.arc;
+  $('targetDist').value=state.targetDist; if(document.activeElement!==$('targetPace')) $('targetPace').value=fT(state.targetPace); if(document.activeElement!==$('maxHr')) $('maxHr').value=state.maxHr; if(document.activeElement!==$('s1')) $('s1').value=Math.round(state.maxHr*state.s1/100); if(document.activeElement!==$('s2')) $('s2').value=Math.round(state.maxHr*state.s2/100);
+  $('pct').textContent=`Dat is ${Math.round(state.s1)}% en ${Math.round(state.s2)}% van je maximale hartslag.`;
+  const rows=$('rows'); rows.innerHTML=''; state.rows.forEach((row,i)=>{ const el=document.createElement('div'); el.className='rowitem'+(i===sel.r?' sel':'');
+    el.innerHTML=`<span class="nm">${row.cells.map(c=>M[c.metric].n).join(' · ')}</span>`; el.onclick=()=>{ sel={r:i,c:0}; refresh(); };
+    [['↑',()=>{ if(i>0){ [state.rows[i-1],state.rows[i]]=[state.rows[i],state.rows[i-1]]; sel.r=i-1; } },i===0],
+     ['↓',()=>{ if(i<state.rows.length-1){ [state.rows[i+1],state.rows[i]]=[state.rows[i],state.rows[i+1]]; sel.r=i+1; } },i===state.rows.length-1],
+     ['✕',()=>{ state.rows.splice(i,1); },state.rows.length===1]].forEach(([t,fn,dis])=>{ const b=document.createElement('button'); b.textContent=t; b.disabled=dis;
+       b.onclick=ev=>{ ev.stopPropagation(); fn(); refresh(); }; el.appendChild(b); }); rows.appendChild(el); });
+  $('addrow').disabled=state.rows.length>=5;
+  const row=curRow(), c=curCell(); $('weight').value=row.weight; $('wval').textContent='×'+row.weight.toFixed(1);
+  [...$('ncells').children].forEach((b,i)=>b.className=(i+1===row.cells.length)?'primary':'');
+  $('metric').value=c.metric; const m=M[c.metric]; $('mnote').textContent=m.note||(m.calc?'Berekend door data field zelf.':'');
+  $('showLabel').checked=c.label; $('size').value=String(c.size); $('fill').checked=c.fill; $('fillwrap').style.display=c.metric==='seiler'?'flex':'none';
+  [...$('colors').children].forEach(s=>s.classList.toggle('on',s.dataset.c===c.color)); draw(); }
+DEVICES.forEach(d=>$('device').add(new Option(d[1],d[0])));
+{ const groups={}; Object.entries(M).forEach(([k,m])=>{ (groups[m.g]=groups[m.g]||document.createElement('optgroup')).label=m.g; groups[m.g].appendChild(new Option(m.n,k)); }); Object.values(groups).forEach(g=>$('metric').appendChild(g)); }
+[1,2,3].forEach(n=>{ const b=document.createElement('button'); b.textContent=n; b.onclick=()=>{ const cs=curRow().cells; while(cs.length<n) cs.push(cell('distance')); cs.length=n; refresh(); }; $('ncells').appendChild(b); });
+{ const mk=(k,css,cls)=>{ const s=document.createElement('div'); s.dataset.c=k; if(css) s.style.background=css; if(cls) s.className=cls; s.title=k==='dyn'?'Dynamisch: zonekleur bij hartslag, groen/rood bij doel':k;
+    s.onclick=()=>{ curCell().color=k; refresh(); }; $('colors').appendChild(s); }; mk('dyn',null,'dyn'); Object.entries(COLORS).forEach(([k,v])=>mk(k,v)); }
+Object.keys(PRESETS).forEach(k=>{ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{ Object.assign(state,structuredClone(PRESETS[k])); sel={r:1,c:0}; refresh(); }; $('presets').appendChild(b); });
+const bind=(id,ev,fn)=>$(id).addEventListener(ev,e=>{ fn(e.target); refresh(); });
+bind('device','change',t=>state.device=t.value); bind('bg','change',t=>state.bg=t.value); bind('dividers','change',t=>state.dividers=t.checked); bind('arc','change',t=>state.arc=t.value);
+bind('targetDist','input',t=>{ const v=parseFloat(t.value); if(v>0) state.targetDist=v; }); bind('targetPace','input',t=>{ const v=parsePace(t.value); if(v) state.targetPace=v; });
+// grenzen worden ingevuld in slagen per minuut en bewaard als % van max; een andere max laat de slagen staan
+bind('maxHr','input',t=>{ const v=parseInt(t.value); if(!(v>=120&&v<=230)) return; const b1=state.maxHr*state.s1/100, b2=state.maxHr*state.s2/100;
+  state.maxHr=v; if(b2<=v){ state.s1=b1/v*100; state.s2=b2/v*100; } });
+bind('s1','input',t=>{ const v=parseFloat(t.value)/state.maxHr*100; if(v>=30&&v<state.s2) state.s1=v; }); bind('s2','input',t=>{ const v=parseFloat(t.value)/state.maxHr*100; if(v>state.s1&&v<=100) state.s2=v; });
+bind('weight','input',t=>curRow().weight=parseFloat(t.value)); bind('metric','change',t=>{ const c=curCell(); c.metric=t.value; if(t.value==='seiler'){ c.color='dyn'; c.fill=true; } if(t.value==='zoneBar'){ c.label=false; if(curRow().cells.length===1) curRow().weight=0.4; } });
+bind('showLabel','change',t=>curCell().label=t.checked); bind('size','change',t=>curCell().size=parseFloat(t.value)); bind('fill','change',t=>curCell().fill=t.checked);
+$('addrow').onclick=()=>{ state.rows.push({weight:1,cells:[cell('distance')]}); sel={r:state.rows.length-1,c:0}; refresh(); };
+const say=t=>{ $('msg').textContent=t; setTimeout(()=>$('msg').textContent='',3000); };
+$('copy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(state)).then(()=>say('Gekopieerd.'),()=>{ $('json').select(); say('Kopiëren geblokkeerd: tekst is geselecteerd, druk ⌘C.'); });
+$('download').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='design.json'; a.click(); };
+$('import').onclick=()=>{ try{ const s=JSON.parse($('json').value); if(!Array.isArray(s.rows)||!s.rows.every(r=>r.cells&&r.cells.every(c=>M[c.metric]))) throw 0; state=Object.assign(state,s); refresh(); say('Geladen.'); }catch(e){ say('Geen geldig ontwerp.'); } };
+$('scrub').oninput=e=>{ simT=+e.target.value; draw(); };
+$('play').onclick=()=>{ playing=!playing; $('play').textContent=playing?'❚❚':'▶︎'; };
+setInterval(()=>{ if(playing){ simT=(simT+5)%5400; $('scrub').value=simT; draw(); } },250);
+refresh();
+</script>
+</body>
+</html>

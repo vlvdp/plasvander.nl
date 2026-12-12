@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Hardloopcoach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFCF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100F0F" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icoon.png">
+<link rel="icon" href="icoon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  @font-face { font-family:"IBM Plex Sans"; src:url("../fonts/IBMPlexSans.woff2") format("woff2"); font-weight:100 700; font-display:swap; }
+  @font-face { font-family:"Liberation Mono"; src:url("../fonts/LiberationMono-Regular.ttf") format("truetype"); font-display:swap; }
+  /* Kleuren uit Flexoki: papier bij licht, inkt bij donker. Vlakken in plaats van lijnen.
+     Het enige gekleurde vlak is het horloge bij een bericht: het krijgt de kleur van je zone, zoals in Seiler Zones. */
+  :root { --papier:#FFFCF0; --tekst:#100F0F; --zacht:#6F6E69; --baan:#F2F0E5; --vlak:#E6E4D9; --gekozen:#CECDC3; --lijn:#DAD8CE; --horlogerand:#100F0F;
+    --zone1:#879A39; --zone2:#D0A215; --zone3:#D14D41; --mono:"Liberation Mono", ui-monospace, monospace; --stand:licht; color-scheme:light dark; }
+  /* Donker: als het apparaat dat vraagt, of als je de knop gebruikt (data-thema) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-thema=licht]) { --papier:#100F0F; --tekst:#CECDC3; --zacht:#878580; --baan:#1C1B1A; --vlak:#282726; --gekozen:#403E3C; --lijn:#343331; --horlogerand:#403E3C; --stand:donker; }
+  }
+  :root[data-thema=donker] { --papier:#100F0F; --tekst:#CECDC3; --zacht:#878580; --baan:#1C1B1A; --vlak:#282726; --gekozen:#403E3C; --lijn:#343331; --horlogerand:#403E3C; --stand:donker; color-scheme:dark; }
+  :root[data-thema=licht] { color-scheme:light; }
+  * { box-sizing:border-box; margin:0; }
+  [hidden] { display:none !important; }
+  body { background:var(--papier); color:var(--tekst); font:400 1.125rem/1.5 "IBM Plex Sans", system-ui, sans-serif;
+    max-width:26rem; margin:0 auto; -webkit-text-size-adjust:100%;
+    padding:calc(1.5rem + env(safe-area-inset-top)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  .label { font:400 0.8125rem var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--zacht); }
+  .klein { font-size:0.875rem; color:var(--zacht); }
+  a { color:inherit; text-decoration-color:var(--zacht); text-underline-offset:0.2em; }
+  button { font:inherit; color:var(--tekst); background:var(--vlak); border:0; border-radius:0;
+    min-height:3rem; padding:0 1rem; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--tekst); outline-offset:2px; }
+  button:disabled { opacity:.4; cursor:default; }
+  /* Een keuze is een baan met vakken; het gekozen vak is donkerder */
+  .keuze { display:flex; background:var(--baan); }
+  .keuze button { flex:1; padding:0 0.25rem; font-size:1rem; background:none; color:var(--zacht); }
+  .keuze button.aan { background:var(--gekozen); color:var(--tekst); }
+  .balk { display:flex; gap:1rem; align-items:center; min-height:2.25rem; }
+  .thema { margin-left:auto; min-height:2.25rem; padding:0 0.75rem; font-size:0.875rem; }
+  .terug { font:400 0.8125rem var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--zacht); text-decoration:none; }
+  @media (display-mode: standalone) { .terug { display:none; } }   /* als app op het beginscherm is er geen site om naar terug te gaan */
+  button.hoofd { width:100%; background:var(--tekst); color:var(--papier); font-weight:600; }
+
+  .keuze { margin-top:1rem; }
+  #uitleg { margin-top:1rem; color:var(--zacht); min-height:3em; }
+
+  /* Het horloge is rond en zwart, zoals het echte */
+  .horloge { width:14rem; height:14rem; margin:1.5rem auto 0.5rem; padding:1.75rem; border-radius:50%; background:#100F0F; color:#FFFCF0;
+    border:1px solid var(--horlogerand); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .horloge[data-zone="1"] { background:var(--zone1); color:#100F0F; }
+  .horloge[data-zone="2"] { background:var(--zone2); color:#100F0F; }
+  .horloge[data-zone="3"] { background:var(--zone3); color:#100F0F; }
+  .horloge[data-zone="1"], .horloge[data-zone="2"], .horloge[data-zone="3"] { border-color:transparent; }
+  .horloge .stap, .horloge .regel, .horloge .onder { font:400 0.8125rem var(--mono); }
+  .horloge .stap, .horloge .onder { color:#B7B5AC; }
+  .horloge .hs { font-size:4rem; font-weight:600; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .horloge .kop { font-size:1.625rem; font-weight:600; line-height:1.15; }
+  .horloge .regel { margin-top:0.5rem; }
+  #trilt { text-align:center; color:var(--tekst); visibility:hidden; }
+
+  .cijfers { display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin:1.5rem 0; border-top:1px solid var(--lijn); padding-top:1rem; }
+  .cijfers dd { font-variant-numeric:tabular-nums; }
+  #berichten { margin-top:2.5rem; }
+  #berichten ol { list-style:none; padding:0; margin-top:0.5rem; }
+  #berichten li { display:flex; gap:0.75rem; align-items:baseline; border-bottom:1px solid var(--lijn); padding:0.4rem 0; }
+  #berichten time { font:400 0.8125rem var(--mono); color:var(--zacht); min-width:4.5em; }
+  #berichten span { color:var(--zacht); }
+  #noot { margin-top:2.5rem; }
+</style>
+<script>try { const keuze = localStorage.getItem('coach.thema'); if (keuze) document.documentElement.dataset.thema = keuze; } catch {}</script>
+</head>
+<body>
+
+<header class="balk"><a class="terug" href="../hardloopcoach.html">← Vincent</a><h1 class="label">Hardloopcoach</h1><button class="thema" id="thema" type="button"></button></header>
+
+<div class="keuze" id="training">
+  <button data-keuze="duurloop">Rustige duurloop</button>
+  <button data-keuze="interval">Intervallen</button>
+</div>
+<div class="keuze" id="duur">
+  <button data-keuze="30">30 min</button>
+  <button data-keuze="60">1 uur</button>
+  <button data-keuze="120">2 uur</button>
+  <button data-keuze="180">3 uur</button>
+</div>
+<p id="uitleg"></p>
+
+<div class="horloge" id="horloge">
+  <div id="rust">
+    <p class="stap" id="stap">Hardlopen</p>
+    <p class="hs" id="hs">--</p>
+    <p class="onder" id="onder">0:00</p>
+  </div>
+  <div id="melding" hidden>
+    <p class="kop" id="kop"></p>
+    <p class="regel" id="regel"></p>
+  </div>
+</div>
+<p class="label" id="trilt">Trilt</p>
+
+<dl class="cijfers">
+  <div><dt class="label">Tijd</dt><dd id="tijd">0:00</dd></div>
+  <div><dt class="label">Afstand</dt><dd id="afstand">0,0 km</dd></div>
+  <div><dt class="label">Hartslag</dt><dd id="slag">--</dd></div>
+  <div><dt class="label">In zone 1</dt><dd id="aandeel">--</dd></div>
+</dl>
+
+<button class="hoofd" id="speel">Speel een loop na</button>
+
+<section id="berichten" hidden>
+  <h2 class="label">Berichten van de coach</h2>
+  <ol id="lijst"></ol>
+</section>
+
+<p class="klein" id="noot">Dit prototype speelt een loop na en het horloge is getekend. Bij een bericht krijgt het de kleur van je zone. De coach gebruikt de grenzen van Seiler Zones: zone 1 tot 145, zone 3 vanaf 167.</p>
+
+<script>
+// ---- De training -------------------------------------------------------------------------------
+
+const Z2 = 146, Z3 = 167;                       // grenzen in slagen per minuut, gelijk aan Seiler Zones
+const zone = hs => hs < Z2 ? 1 : hs < Z3 ? 2 : 3;
+
+const UITLEG = {
+  duurloop: 'Blijf in zone 1. De coach waarschuwt als je te hard gaat en herinnert je aan eten en drinken.',
+  interval: '15 min inlopen, 4 × 4 min hard met 3 min dribbelen, 10 min uitlopen.',
+};
+
+// Een training is een rij stappen. Soort: rustig (zone 1 bewaken), hard (naar zone 3) of dribbel.
+function stappen(training, minuten) {
+  if (training === 'duurloop') return [{ soort: 'rustig', naam: 'Duurloop', duur: minuten * 60 }];
+  const rij = [{ soort: 'rustig', naam: 'Inlopen', duur: 900 }];
+  for (let i = 1; i <= 4; i++) rij.push({ soort: 'hard', naam: `Interval ${i} van 4`, duur: 240 }, { soort: 'dribbel', naam: 'Dribbelen', duur: 180 });
+  rij.push({ soort: 'rustig', naam: 'Uitlopen', duur: 600 });
+  return rij;
+}
+
+// ---- De coach ----------------------------------------------------------------------------------
+// Krijgt elke seconde de stand van de loop en geeft hooguit één bericht terug: { kop, regel }.
+// Hij weet niets van het scherm of van het naspelen, zodat dezelfde regels later op het horloge kunnen draaien.
+
+function maakCoach(plan) {
+  const duurloop = plan.length === 1;
+  const wachtrij = [];                          // berichten die nog moeten; zone eerst, de rest achteraan
+  let stap = -1, laatste = -99;
+  let boven = 0, onder = 0, waarschuwingen = 0, gewaarschuwdOp = 0;   // bewaken van zone 1
+  let opDoel = false, aangespoord = false;                           // binnen een interval
+  let eetbeurt = 1, kmbeurt = 1;
+
+  const aandeel = l => Math.round(100 * l.zones[0] / l.t);
+
+  function begin(s) {
+    if (s.soort === 'hard') return { kop: s.naam, regel: `${s.duur / 60} min, naar ${Z3}` };
+    if (s.soort === 'dribbel') return { kop: s.naam, regel: `${s.duur / 60} min` };
+    if (duurloop) return { kop: 'Rustig beginnen', regel: `zone 1, tot ${Z2 - 1}` };
+    return { kop: s.naam, regel: `${s.duur / 60} min, tot ${Z2 - 1}` };
+  }
+
+  return function coach(l) {
+    if (l.klaar) return { kop: 'Klaar', regel: km(l.afstand) + (duurloop ? ` · ${aandeel(l)}% zone 1` : ` · ${Math.round(l.zones[2] / 60)} min zone 3`) };
+
+    const s = plan[l.stap];
+    if (l.stap !== stap) {                      // een nieuwe stap gaat altijd voor
+      stap = l.stap; laatste = l.t;
+      boven = onder = waarschuwingen = 0; opDoel = aangespoord = false;
+      wachtrij.length = 0;
+      return begin(s);
+    }
+
+    if (s.soort === 'rustig') {
+      if (l.hs >= Z2) { boven++; onder = 0; } else { onder++; boven = 0; }
+      // Een halve minuut te hoog: waarschuwen. Twee minuten later nog te hoog: wandelen.
+      if (boven >= 30 && (!waarschuwingen || l.t - gewaarschuwdOp >= 120)) {
+        waarschuwingen++; gewaarschuwdOp = l.t;
+        wachtrij.unshift({ kop: waarschuwingen === 1 ? 'Rustiger' : 'Wandel even', regel: `${l.hs} → ${Z2 - 1}` });
+      }
+      if (waarschuwingen && onder >= 20) { waarschuwingen = 0; wachtrij.unshift({ kop: 'Goed zo', regel: 'weer in zone 1' }); }
+    }
+
+    if (s.soort === 'hard') {
+      if (!opDoel && l.hs >= Z3) { opDoel = true; wachtrij.unshift({ kop: 'Op doel', regel: 'vasthouden' }); }
+      // De hartslag loopt de eerste minuten achter; pas na twee minuten aansporen.
+      if (!opDoel && !aangespoord && l.inStap >= 120) { aangespoord = true; wachtrij.unshift({ kop: 'Iets harder', regel: `${l.hs} → ${Z3}` }); }
+    }
+
+    if (duurloop) {
+      if (l.t >= eetbeurt * 1800 && plan[0].duur - l.t >= 300) { wachtrij.push({ kop: 'Eet en drink', regel: duurTekst(eetbeurt * 30) + ' gelopen' }); eetbeurt++; }
+      if (l.afstand >= kmbeurt * 5000) { wachtrij.push({ kop: `${kmbeurt * 5} km`, regel: `${klok(l.t / (l.afstand / 1000))} /km · ${aandeel(l)}% zone 1` }); kmbeurt++; }
+    }
+
+    // Nooit twee berichten vlak na elkaar
+    if (wachtrij.length && l.t - laatste >= 15) { laatste = l.t; return wachtrij.shift(); }
+    return null;
+  };
+}
+
+// ---- De nagespeelde loper ----------------------------------------------------------------------
+// Zijn hartslag volgt traag wat hij doet. Af en toe gaat hij te hard, en hij luistert naar de coach:
+// de ene keer meteen, de andere keer pas als hij moet wandelen.
+
+function maakLoper(plan) {
+  const UITSCHIETERS = [480, 1980, 4200, 6600, 9000];   // seconden in de stap waarop hij te hard gaat
+  let glad = 98, zaad = 12345, uit = null, aantal = 0, wandelTot = 0, harder = false;
+  const toeval = () => (zaad = (zaad * 1103515245 + 12345) % 2147483648) / 2147483648;
+  return {
+    seconde(l) {
+      const s = plan[l.stap];
+      let doel;
+      if (s.soort === 'hard') doel = (l.stap === 1 && !harder) ? 162 : 174;   // het eerste interval te voorzichtig
+      else if (s.soort === 'dribbel') doel = 128;
+      else {
+        doel = 137 + l.t / 2400;                         // de hartslag kruipt anderhalve slag per uur omhoog
+        if (s.duur >= 900 && UITSCHIETERS.includes(l.inStap)) uit = { koppig: aantal++ % 2 === 1, tot: l.t + 360 };
+        if (uit && l.t >= uit.tot) uit = null;
+        if (uit) doel = 154;
+        if (l.t < wandelTot) doel = 118;
+      }
+      glad += (doel - glad) / 30;
+      return { hs: Math.round(glad + (toeval() - 0.5) * 2), snelheid: 2.45 + (doel - 137) * 0.033 };   // snelheid in m/s
+    },
+    hoor(bericht, l) {
+      if (bericht.kop === 'Rustiger' && uit && !uit.koppig) uit.tot = l.t + 8;
+      if (bericht.kop === 'Wandel even') { uit = null; wandelTot = l.t + 65; }
+      if (bericht.kop === 'Iets harder') harder = true;
+    },
+  };
+}
+
+// ---- De loop: training, loper en coach samen --------------------------------------------------
+
+function maakLoop(training, minuten) {
+  const plan = stappen(training, minuten), coach = maakCoach(plan), loper = maakLoper(plan);
+  const l = { plan, t: 0, stap: 0, inStap: 0, hs: 0, afstand: 0, zones: [0, 0, 0], klaar: false };
+  let gestart = false;
+  // Eén seconde verder. Geeft het bericht van de coach, of null. De eerste keer alleen het bericht bij de start.
+  l.verder = () => {
+    if (l.klaar) return null;
+    if (!gestart) { gestart = true; return coach(l); }
+    l.t++; l.inStap++;
+    const meting = loper.seconde(l);
+    l.hs = meting.hs; l.afstand += meting.snelheid; l.zones[zone(l.hs) - 1]++;
+    if (l.inStap >= plan[l.stap].duur) {
+      if (l.stap === plan.length - 1) l.klaar = true; else { l.stap++; l.inStap = 0; }
+    }
+    const bericht = coach(l);
+    if (bericht) loper.hoor(bericht, l);
+    return bericht;
+  };
+  return l;
+}
+
+// ---- Het scherm --------------------------------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+const inst = Object.assign({ training: 'duurloop', minuten: 60 }, lees('coach.instellingen', {}));
+let loop = null, teller = null, pauzeTot = 0, tegoed = 0;
+
+function lees(sleutel, anders) { try { return JSON.parse(localStorage.getItem(sleutel)) ?? anders; } catch { return anders; } }
+function bewaar(sleutel, waarde) { try { localStorage.setItem(sleutel, JSON.stringify(waarde)); } catch {} }
+function klok(s) {
+  s = Math.round(s);
+  const u = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, '0');
+  return u ? `${u}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+function km(meter) { return (meter / 1000).toFixed(1).replace('.', ',') + ' km'; }
+function duurTekst(min) { return min < 60 ? `${min} min` : min % 60 ? `${Math.floor(min / 60)} u ${min % 60}` : `${min / 60} uur`; }
+
+function tekenInstellingen() {
+  for (const k of $('training').children) { k.classList.toggle('aan', k.dataset.keuze === inst.training); k.disabled = !!teller; }
+  for (const k of $('duur').children) { k.classList.toggle('aan', +k.dataset.keuze === inst.minuten); k.disabled = !!teller; }
+  $('duur').hidden = inst.training !== 'duurloop';
+  $('uitleg').textContent = UITLEG[inst.training];
+  $('speel').textContent = teller ? 'Stop' : 'Speel een loop na';
+  bewaar('coach.instellingen', inst);
+}
+
+// Zonder bericht toont het horloge de stap, de hartslag en de tijd; met bericht alleen het bericht.
+function teken(bericht) {
+  $('rust').hidden = !!bericht;
+  $('melding').hidden = !bericht;
+  $('horloge').dataset.zone = bericht ? zone(loop.hs) : '';   // bij een bericht de kleur van de zone
+  $('trilt').style.visibility = bericht ? 'visible' : 'hidden';
+  if (bericht) { $('kop').textContent = bericht.kop; $('regel').textContent = bericht.regel; }
+  $('stap').textContent = loop.plan[loop.stap].naam;
+  $('hs').textContent = $('slag').textContent = loop.hs || '--';
+  $('onder').textContent = $('tijd').textContent = klok(loop.t);
+  $('afstand').textContent = km(loop.afstand);
+  $('aandeel').textContent = loop.t ? Math.round(100 * loop.zones[0] / loop.t) + '%' : '--';
+}
+
+function meld(bericht) {
+  const li = document.createElement('li'), tijd = document.createElement('time'), regel = document.createElement('span');
+  tijd.textContent = klok(loop.t);
+  regel.textContent = bericht.regel;
+  li.append(tijd, bericht.kop + ' ', regel);
+  $('lijst').prepend(li);
+  $('berichten').hidden = false;
+  if (navigator.vibrate) navigator.vibrate(300);
+}
+
+function speel() {
+  loop = maakLoop(inst.training, inst.minuten);
+  const totaal = loop.plan.reduce((som, s) => som + s.duur, 0);
+  const versnelling = totaal / 30;              // elke loop duurt nagespeeld een halve minuut, plus de pauzes
+  let vorige = Date.now();
+  pauzeTot = 0; tegoed = 0;
+  $('lijst').replaceChildren();
+  teller = setInterval(() => {
+    const nu = Date.now(), verstreken = Math.min(nu - vorige, 2000) / 1000;   // ook als de browser de teller afknijpt
+    vorige = nu;
+    if (nu < pauzeTot) return;                  // bij een bericht staat de loop even stil, zodat je het kunt lezen
+    let bericht = null;
+    tegoed += verstreken * versnelling;
+    while (tegoed >= 1 && !bericht && !loop.klaar) { tegoed--; bericht = loop.verder(); }
+    if (bericht) { meld(bericht); pauzeTot = Date.now() + 2500; }
+    teken(bericht);
+    if (loop.klaar) stop();
+  }, 50);
+  tekenInstellingen();
+}
+
+function stop() {
+  clearInterval(teller);
+  teller = null;
+  tekenInstellingen();
+}
+
+$('training').onclick = e => { if (e.target.dataset.keuze) { inst.training = e.target.dataset.keuze; tekenInstellingen(); } };
+$('duur').onclick = e => { if (e.target.dataset.keuze) { inst.minuten = +e.target.dataset.keuze; tekenInstellingen(); } };
+$('speel').onclick = () => teller ? stop() : speel();
+tekenInstellingen();
+
+// De knop Licht/Donker. Zonder keuze volgt de app het apparaat; de keuze staat alleen op dit apparaat.
+const stand = () => getComputedStyle(document.documentElement).getPropertyValue('--stand').trim();
+function tekenThema() {
+  $('thema').textContent = stand() === 'donker' ? 'Licht' : 'Donker';
+  const papier = getComputedStyle(document.documentElement).getPropertyValue('--papier').trim();
+  for (const m of document.querySelectorAll('meta[name=theme-color]')) m.content = papier;
+}
+$('thema').onclick = () => {
+  const nieuw = stand() === 'donker' ? 'licht' : 'donker';
+  document.documentElement.dataset.thema = nieuw;
+  try { localStorage.setItem('coach.thema', nieuw); } catch {}
+  tekenThema();
+};
+tekenThema();
+</script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flexoki Wallpaper · Vincent</title>
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"IBM Plex Sans";src:url("../fonts/IBMPlexSans.woff2") format("woff2");font-weight:100 700;font-display:swap}
+  @font-face{font-family:"Liberation Mono";src:url("../fonts/LiberationMono-Regular.ttf") format("truetype");font-display:swap}
+
+/* Werkbank: groot voorbeeld links, bedieningspaneel rechts; op smal scherm onder elkaar */
+:root{
+  --bg:#161514;--bg2:#0b0c0c;--ui:#4a433e;--ui2:#4a433e;--ui3:#7c6f64;
+  --tx3:#7c6f64;--tx2:#998b78;--tx:#ebdbb2;--acc:#fb4a35;--on-acc:#161514;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"Liberation Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 var(--sans)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100%}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;min-width:0;background:var(--bg2)}
+.frame{position:relative;line-height:0;max-width:100%}
+.frame canvas{display:block;max-width:100%;max-height:calc(100vh - 110px);width:auto;height:auto;border-radius:0;border:1px solid var(--ui)}
+.menubar{position:absolute;inset:0 0 auto;height:3.2%;border-radius:0;background:rgb(255 255 255/.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none}
+.meta{font:12px var(--mono);color:var(--tx2);font-variant-numeric:tabular-nums}
+aside{border-left:1px solid var(--ui);padding:20px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+h1{font-size:15px;font-weight:600;margin:0}
+h1 span{color:var(--tx2);font-weight:400}
+.group{display:flex;flex-direction:column;gap:8px}
+.label{font:11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);display:flex;justify-content:space-between}
+.label output{font:11px var(--mono);letter-spacing:0;color:var(--tx)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--ui2);background:var(--bg);color:var(--tx);border-radius:0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.swatches.bar{grid-template-columns:repeat(10,1fr)}
+.sw{aspect-ratio:1;max-width:100%;border-radius:0;border:1px solid var(--ui3);cursor:pointer;padding:0;position:relative}
+.sw[aria-pressed="false"]{opacity:.28}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--tx)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:6px}
+input[type=number],select{font:13px var(--mono);padding:6px 8px;border:1px solid var(--ui2);border-radius:0;background:var(--bg);color:var(--tx);min-width:0;flex:1}
+select{font-family:var(--sans)}
+.btn{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--ui2);border-radius:0;background:var(--bg);color:var(--tx);cursor:pointer}
+.primary{font:inherit;font-weight:600;padding:10px 12px;border:0;border-radius:0;background:var(--acc);color:var(--on-acc);cursor:pointer}
+.check{display:flex;gap:8px;align-items:center;color:var(--tx2);font-size:13px}
+.hint{font-size:12px;color:var(--tx2);margin:0}
+kbd{font:11px var(--mono);border:1px solid var(--ui2);border-radius:0;padding:0 4px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.spacer{flex:1}
+.frame canvas{touch-action:none}
+/* selectiering rond het gekozen hemellichaam; alleen in het voorbeeld, niet in de PNG */
+.selring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed #fff;mix-blend-mode:difference;pointer-events:none;min-width:14px;min-height:14px}
+.body-edit{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--ui2);border-radius:0;background:var(--bg2)}
+.btn.danger{color:var(--acc)}
+/* vergrendelscherm; maten in --cw (1% van de canvasbreedte op het scherm) */
+.lock{position:absolute;inset:0;pointer-events:none;color:var(--lk);line-height:1.1;text-align:center;font-family:-apple-system,"SF Pro",system-ui,sans-serif;overflow:hidden}
+.lock[hidden]{display:none}
+.lk-date{position:absolute;left:0;right:0;top:6.5%;font-size:calc(var(--cw)*1.75);font-weight:600;opacity:.9}
+.lk-time{position:absolute;left:0;right:0;top:9.5%;font-family:"SF Pro Rounded",ui-rounded,-apple-system,system-ui,sans-serif;font-size:calc(var(--cw)*9.5);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;opacity:.92}
+.lk-user{position:absolute;left:0;right:0;bottom:7%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--cw)*.6)}
+.lk-av{width:calc(var(--cw)*4.4);height:calc(var(--cw)*4.4);border-radius:50%;background:var(--lkGlass);display:grid;place-items:center;font-size:calc(var(--cw)*1.9);font-weight:500;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lk-name{font-size:calc(var(--cw)*1.05);font-weight:600}
+.lk-pw{font-size:calc(var(--cw)*.85);padding:calc(var(--cw)*.45) calc(var(--cw)*1.3);border-radius:999px;background:var(--lkGlass);opacity:.85;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+  aside{border-left:0;border-top:1px solid var(--ui);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage">
+    <div class="frame">
+      <canvas id="cv" width="2408" height="1506"></canvas>
+      <div class="menubar" id="menubar"></div>
+      <div class="lock" id="lock" hidden>
+        <div class="lk-date" id="lkDate"></div>
+        <div class="lk-time" id="lkTime"></div>
+        <div class="lk-user"><div class="lk-av" id="lkAv"></div><div class="lk-name" id="lkName"></div><div class="lk-pw">Voer wachtwoord in</div></div>
+      </div>
+      <div class="selring" id="selring" hidden></div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </main>
+  <aside>
+    <a class="terug" href="../wallpapers.html" style="color:#fb4a35;text-decoration:none;font:12px 'Liberation Mono',ui-monospace,monospace;letter-spacing:.06em">← VINCENT</a>
+    <h1>Flexoki Wallpaper <span>generator</span></h1>
+
+    <div class="group">
+      <div class="label">Stijl</div>
+      <div class="seg" id="style"></div>
+    </div>
+
+    <div class="group">
+      <div class="label">Ondergrond</div>
+      <div class="seg" id="mode">
+        <button data-v="light">Papier</button>
+        <button data-v="dark">Inkt</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">Kleuren</div>
+      <div class="swatches" id="colors"></div>
+      <p class="hint">Geen kleur gekozen = monochroom.</p>
+    </div>
+
+    <div class="group">
+      <div class="label">Hemellichamen</div>
+      <div class="row">
+        <button class="btn" data-add="sun">+ Zon</button>
+        <button class="btn" data-add="moon">+ Maan</button>
+        <button class="btn" data-add="planet">+ Planeet</button>
+      </div>
+      <div class="seg" id="bodies"></div>
+      <div class="body-edit" id="bodyEdit" hidden>
+        <div class="label">Soort</div>
+        <div class="seg" id="bType">
+          <button data-v="sun">Zon</button><button data-v="moon">Maan</button><button data-v="planet">Planeet</button>
+        </div>
+        <div class="label"><label for="bR">Grootte</label><output id="bROut"></output></div>
+        <input type="range" id="bR" min="1" max="30" step="0.5">
+        <div class="swatches bar" id="bColor"></div>
+        <div class="label"><label for="bSoft">Zachtheid</label><output id="bSoftOut"></output></div>
+        <input type="range" id="bSoft" min="0" max="90" step="5">
+        <div class="label"><label for="bGlow">Gloed</label><output id="bGlowOut"></output></div>
+        <input type="range" id="bGlow" min="0" max="10" step="1">
+        <div id="bPhaseG"><div class="label"><label for="bPhase">Fase</label><output id="bPhaseOut"></output></div>
+        <input type="range" id="bPhase" min="5" max="100" step="5"></div>
+        <div id="bAngleG"><div class="label"><label for="bAngle">Draaiing</label><output id="bAngleOut"></output></div>
+        <input type="range" id="bAngle" min="-90" max="90" step="5"></div>
+        <button class="btn danger" id="bDel">Verwijderen</button>
+      </div>
+      <p class="hint">Sleep in het voorbeeld om te verplaatsen · <kbd>←↑→↓</kbd> verschuiven · <kbd>⌫</kbd> verwijderen. Bij Heuvels staan ze achter het landschap.</p>
+    </div>
+
+    <div class="group">
+      <div class="label">Voorbeeld</div>
+      <div class="seg" id="view">
+        <button data-v="desk">Bureaublad</button>
+        <button data-v="lock">Vergrendelscherm</button>
+      </div>
+      <div id="lockOpts" class="row">
+        <div class="seg" id="lockText" style="flex:1"><button data-v="light">Witte klok</button><button data-v="dark">Donkere klok</button></div>
+      </div>
+      <input type="text" id="lockName" placeholder="Naam" style="font:13px var(--sans);padding:6px 8px;border:1px solid var(--ui2);border-radius:0;background:var(--bg);color:var(--tx)">
+    </div>
+
+    <div class="group">
+      <div class="label"><label for="density">Dichtheid</label><output id="densityOut"></output></div>
+      <input type="range" id="density" min="1" max="10" step="1">
+    </div>
+    <div class="group">
+      <div class="label"><label for="scale">Schaal</label><output id="scaleOut"></output></div>
+      <input type="range" id="scale" min="1" max="10" step="1">
+    </div>
+    <div class="group">
+      <div class="label"><label for="grain">Korrel</label><output id="grainOut"></output></div>
+      <input type="range" id="grain" min="0" max="10" step="1">
+    </div>
+
+    <div class="group">
+      <div class="label"><label for="seed">Seed</label></div>
+      <div class="row">
+        <input type="number" id="seed" min="1" max="99999">
+        <button class="btn" id="reroll">Nieuw</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label"><label for="size">Formaat</label></div>
+      <select id="size"></select>
+      <label class="check"><input type="checkbox" id="showbar"> Menubalk tonen in voorbeeld</label>
+    </div>
+
+    <div class="group">
+      <div class="label"><label for="barAlpha">Menubalk</label><output id="barAlphaOut"></output></div>
+      <input type="range" id="barAlpha" min="0" max="100" step="5">
+      <div class="swatches bar" id="barColor"></div>
+      <p class="hint">0% = transparant. Een kleur komt mee in de PNG.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="primary" id="save">Download PNG</button>
+    <p class="hint"><kbd>spatie</kbd> nieuwe seed · <kbd>D</kbd> download</p>
+  </aside>
+</div>
+
+<script>
+// Flexoki-palet: accenten als [600 voor papier, 400 voor inkt]
+const ACC={
+  red:['#AF3029','#D14D41'],orange:['#BC5215','#DA702C'],yellow:['#AD8301','#D0A215'],green:['#66800B','#879A39'],
+  cyan:['#24837B','#3AA99F'],blue:['#205EA6','#4385BE'],purple:['#5E409D','#8B7EC8'],magenta:['#A02F6F','#CE5D97']
+};
+const NAMES={red:'rood',orange:'oranje',yellow:'geel',green:'groen',cyan:'cyaan',blue:'blauw',purple:'paars',magenta:'magenta'};
+const BASE={
+  light:{bg:'#FFFCF0',bg2:'#F2F0E5',ui:'#E6E4D9',ui3:'#CECDC3',tx3:'#B7B5AC',tx2:'#6F6E69',tx:'#100F0F'},
+  dark: {bg:'#100F0F',bg2:'#1C1B1A',ui:'#282726',ui3:'#403E3C',tx3:'#575653',tx2:'#878580',tx:'#CECDC3'}
+};
+// naam, breedte, hoogte, hoogte menubalk in pixels (24 pt zonder notch, 37 pt met notch, beide @2x)
+const SIZES={
+  neo:['MacBook Neo 13″',2408,1506,48],
+  air13:['MacBook Air 13″',2560,1664,74],
+  air15:['MacBook Air 15″',2880,1864,74],
+  pro14:['MacBook Pro 14″',3024,1964,74],
+  pro16:['MacBook Pro 16″',3456,2234,74],
+  studio:['Studio Display 5K',5120,2880,48],
+  iphone:['iPhone 17',1206,2622,0]
+};
+const BAR=['bg','tx',...Object.keys(ACC)];
+const barHex=(k,mode)=>ACC[k]?ACC[k][mode==='light'?0:1]:BASE[mode][k];
+
+// --- kleur ---
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return toHex(A.map((v,i)=>v+(B[i]-v)*t));};
+const rgba=(h,a)=>{const [r,g,b]=hx(h);return `rgba(${r},${g},${b},${a})`;};
+const ramp=(cols,t)=>{
+  if(cols.length===1)return cols[0];
+  t=Math.max(0,Math.min(1,t));const x=t*(cols.length-1),i=Math.min(Math.floor(x),cols.length-2);
+  return mix(cols[i],cols[i+1],x-i);
+};
+
+// --- toeval en ruis ---
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function makeNoise(rng){
+  const perm=[...Array(256).keys()];
+  for(let i=255;i>0;i--){const j=Math.floor(rng()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+  const p=new Uint8Array(512);for(let i=0;i<512;i++)p[i]=perm[i&255];
+  const G=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+  const fade=t=>t*t*t*(t*(t*6-15)+10);
+  const d=(h,x,y)=>{const g=G[h&7];return g[0]*x+g[1]*y;};
+  return(x,y)=>{
+    const fx=Math.floor(x),fy=Math.floor(y),X=fx&255,Y=fy&255;x-=fx;y-=fy;
+    const u=fade(x),v=fade(y);
+    const aa=p[p[X]+Y],ab=p[p[X]+Y+1],ba=p[p[X+1]+Y],bb=p[p[X+1]+Y+1];
+    const l1=d(aa,x,y)+u*(d(ba,x-1,y)-d(aa,x,y));
+    const l2=d(ab,x,y-1)+u*(d(bb,x-1,y-1)-d(ab,x,y-1));
+    return l1+v*(l2-l1);
+  };
+}
+const fbm=(n,x,y,o=4)=>{let s=0,a=.5,f=1,m=0;for(let i=0;i<o;i++){s+=a*n(x*f,y*f);m+=a;a*=.5;f*=2;}return s/m;};
+const clamp01=v=>Math.max(0,Math.min(1,v));
+
+// --- stijlen ---
+// Marching squares: per hoekcombinatie welke celranden de lijn verbindt (0 boven, 1 rechts, 2 onder, 3 links)
+const SEG=[[],[[3,2]],[[2,1]],[[3,1]],[[0,1]],[[3,2],[0,1]],[[0,2]],[[3,0]],[[3,0]],[[0,2]],[[3,0],[2,1]],[[0,1]],[[3,1]],[[2,1]],[[3,2]],[]];
+
+function contour(c,W,H,o){
+  const {P,cols,noise,mono}=o,u=Math.min(W,H)/1506;
+  c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+  const step=Math.max(3,Math.round(4*u)),nx=Math.ceil(W/step)+1,ny=Math.ceil(H/step)+1;
+  const F=.8+o.scale*.32,v=new Float32Array(nx*ny);
+  let lo=1e9,hi=-1e9;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const X=i*step/H*F,Y=j*step/H*F;
+    const wx=fbm(noise,X*.5+5.2,Y*.5+1.3,3),wy=fbm(noise,X*.5+9.7,Y*.5+2.8,3);
+    const val=fbm(noise,X+wx*1.2,Y+wy*1.2,3);
+    v[j*nx+i]=val;if(val<lo)lo=val;if(val>hi)hi=val;
+  }
+  for(let k=0;k<v.length;k++)v[k]=(v[k]-lo)/(hi-lo);
+  const L=10+o.density*4;
+  c.lineCap='round';c.lineJoin='round';
+  for(let k=1;k<L;k++){
+    const lev=k/L;c.beginPath();
+    for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+      const a=v[j*nx+i],b=v[j*nx+i+1],cc=v[(j+1)*nx+i+1],d=v[(j+1)*nx+i];
+      const id=(a>lev?8:0)|(b>lev?4:0)|(cc>lev?2:0)|(d>lev?1:0);
+      if(id===0||id===15)continue;
+      const x0=i*step,y0=j*step;
+      const pt=e=>e===0?[x0+step*(lev-a)/(b-a),y0]:e===1?[x0+step,y0+step*(lev-b)/(cc-b)]:e===2?[x0+step*(lev-d)/(cc-d),y0+step]:[x0,y0+step*(lev-a)/(d-a)];
+      for(const [e1,e2] of SEG[id]){const p=pt(e1),q=pt(e2);c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);}
+    }
+    // elke vijfde lijn is een hoofdisohypse, zoals op een topografische kaart
+    const index=k%5===0;
+    c.strokeStyle=mono?(index?P.tx2:P.tx3):ramp(cols,lev);
+    c.globalAlpha=index?1:.75;
+    c.lineWidth=(index?2.6:1.2)*u;
+    c.stroke();
+  }
+  c.globalAlpha=1;
+}
+
+function hills(c,W,H,o){
+  const {P,cols,noise}=o,u=Math.min(W,H)/1506;
+  const g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,P.bg);g.addColorStop(1,mix(P.bg,cols[0],.18));
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  // hemellichamen achter de heuvels
+  o.drawBodies();
+  const N=3+o.density;
+  for(let k=0;k<N;k++){
+    const t=N===1?1:k/(N-1);
+    const base=H*(.36+.56*t),amp=H*(.2-.1*t)*(.4+o.scale*.12),F=(1+o.scale*.22)*(1+t*.8);
+    c.beginPath();c.moveTo(0,H);
+    for(let x=0;x<=W+8*u;x+=6*u)c.lineTo(x,base+amp*fbm(noise,x/H*F,k*7.3+.5,4)*1.6);
+    c.lineTo(W,H);c.closePath();
+    c.fillStyle=mix(ramp(cols,t),P.bg,(1-t)*.72);
+    c.fill();
+  }
+}
+
+function dots(c,W,H,o){
+  const {P,cols,noise}=o;
+  c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+  const s=Math.min(W,H)/(14+o.density*6),F=.6+o.scale*.3,rowH=s*Math.sqrt(3)/2;
+  for(let j=0,y=0;y<H+s;j++,y=j*rowH){
+    for(let x=(j%2)*s/2;x<W+s;x+=s){
+      const n=clamp01(fbm(noise,x/H*F,y/H*F,4)*1.6+.5);
+      const r=s*.48*Math.pow(n,1.3);
+      if(r<s*.06)continue;
+      c.fillStyle=ramp(cols,clamp01(fbm(noise,x/H*F*.5+40,y/H*F*.5+40,3)*1.8+.5));
+      c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+    }
+  }
+}
+
+function glow(c,W,H,o){
+  const {P,cols,rng}=o,m=Math.min(W,H);
+  c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+  const n=3+Math.round(o.density*.7);
+  for(let i=0;i<n;i++){
+    const x=W*(-.1+rng()*1.2),y=H*(-.1+rng()*1.2),r=m*(.35+rng()*.55)*(1.5-o.scale*.09);
+    const col=cols[i%cols.length],g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,rgba(col,.8));g.addColorStop(.5,rgba(col,.35));g.addColorStop(1,rgba(col,0));
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+}
+
+function arcs(c,W,H,o){
+  const {P,cols,rng}=o;
+  const pal=[...cols,P.bg,P.bg,P.ui3];
+  const pick=ex=>{let p;do p=pal[Math.floor(rng()*pal.length)];while(p===ex&&pal.length>1);return p;};
+  const nc=3+Math.round(o.density*1.3),cell=W/nc,nr=Math.ceil(H/cell),oy=(H-nr*cell)/2;
+  const rings=1+Math.floor((o.scale-1)/3);
+  for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){
+    const x=i*cell,y=oy+j*cell,a=pick(),b=pick(a),corner=Math.floor(rng()*5);
+    c.fillStyle=a;c.fillRect(x,y,cell+1,cell+1);
+    c.save();c.beginPath();c.rect(x,y,cell+1,cell+1);c.clip();
+    // hoek 0-3 = kwartboog vanuit die hoek, 4 = halve cirkel vanaf de onderrand
+    const cx=corner===4?x+cell/2:(corner===1||corner===2?x+cell:x);
+    const cy=corner===4?y+cell:(corner>=2?y+cell:y);
+    for(let r=0;r<rings;r++){
+      c.fillStyle=r%2?a:b;
+      c.beginPath();c.arc(cx,cy,(corner===4?cell/2:cell)*(1-r/rings),0,Math.PI*2);c.fill();
+    }
+    c.restore();
+  }
+}
+
+const STYLES={contour:['Contour',contour],hills:['Heuvels',hills],dots:['Stippen',dots],glow:['Gloed',glow],arcs:['Bogen',arcs]};
+
+// --- hemellichamen ---
+// x en y als fractie van breedte en hoogte, r als fractie van de korte zijde
+const BODY_NAMES={sun:'Zon',moon:'Maan',planet:'Planeet'};
+const NEW_BODY={
+  sun:{type:'sun',r:.08,color:'yellow',soft:40,glow:4,phase:35,angle:-20},
+  moon:{type:'moon',r:.06,color:'tx',soft:20,glow:2,phase:35,angle:-20},
+  planet:{type:'planet',r:.05,color:'orange',soft:30,glow:0,phase:35,angle:-20}
+};
+function drawBody(c,W,H,b,P,mode){
+  const m=Math.min(W,H),x=b.x*W,y=b.y*H,r=b.r*m;
+  const col=mix(barHex(b.color,mode),P.bg,b.soft/100);
+  if(b.glow){
+    const R=r*(1.2+b.glow*.45),g=c.createRadialGradient(x,y,r*.6,x,y,R);
+    g.addColorStop(0,rgba(col,.12+b.glow*.035));g.addColorStop(1,rgba(col,0));
+    c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fill();
+  }
+  if(b.type==='moon'&&b.phase<100){
+    // sikkel: schijf met een verschoven schijf eruit gesneden
+    const s=Math.ceil(r*2+4),oc=document.createElement('canvas');oc.width=oc.height=s;
+    const k=oc.getContext('2d'),a=b.angle*Math.PI/180-Math.PI/4,d=r*(.15+1.85*b.phase/100);
+    k.fillStyle=col;k.beginPath();k.arc(s/2,s/2,r,0,Math.PI*2);k.fill();
+    k.globalCompositeOperation='destination-out';
+    k.beginPath();k.arc(s/2+Math.cos(a)*d,s/2+Math.sin(a)*d,r*1.02,0,Math.PI*2);k.fill();
+    c.drawImage(oc,x-s/2,y-s/2);
+    return;
+  }
+  if(b.type==='planet'){
+    // ring: achterste helft, dan de bol, dan de voorste helft
+    const ring=mix(col,P.tx,.25);
+    c.save();c.translate(x,y);c.rotate(b.angle*Math.PI/180);
+    c.strokeStyle=ring;c.lineWidth=r*.16;
+    c.beginPath();c.ellipse(0,0,r*2,r*.5,0,Math.PI,Math.PI*2);c.stroke();
+    c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
+    c.beginPath();c.ellipse(0,0,r*2,r*.5,0,0,Math.PI);c.stroke();
+    c.restore();
+    return;
+  }
+  c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+}
+
+function grain(c,W,H,amt,seed){
+  if(!amt)return;
+  const im=c.getImageData(0,0,W,H),d=im.data,a=amt*5;let s=seed*2654435761|0||1;
+  for(let i=0;i<d.length;i+=4){s^=s<<13;s^=s>>>17;s^=s<<5;const g=((s>>>0)/4294967296-.5)*a;d[i]+=g;d[i+1]+=g;d[i+2]+=g;}
+  c.putImageData(im,0,0);
+}
+
+// --- staat en bediening ---
+const DEFAULT={style:'contour',mode:'dark',colors:['cyan','blue','purple'],density:5,scale:4,grain:3,seed:1506,size:'neo',showbar:true,barColor:'bg',barAlpha:0,
+  bodies:[{...NEW_BODY.sun,x:.7,y:.24}],sel:0,view:'desk',lockText:'light',lockName:'Vincent'};
+let state=structuredClone(DEFAULT);
+try{Object.assign(state,JSON.parse(localStorage.getItem('flexoki-wallpaper')||'{}'));}catch(e){}
+if(!Array.isArray(state.bodies))state.bodies=structuredClone(DEFAULT.bodies);
+const save=()=>{try{localStorage.setItem('flexoki-wallpaper',JSON.stringify(state));}catch(e){}};
+
+const $=id=>document.getElementById(id),cv=$('cv');
+const fileName=()=>`flexoki-${state.style}-${state.mode==='light'?'papier':'inkt'}-${state.seed}-${SIZES[state.size][1]}x${SIZES[state.size][2]}.png`;
+
+// Het patroon wordt bewaard zodat slepen met een hemellichaam vlot blijft
+const baseCache={key:'',cv:document.createElement('canvas')};
+let pending=false;
+function render(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(()=>{
+    pending=false;
+    const [,W,H]=SIZES[state.size];
+    if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+    const c=cv.getContext('2d',{willReadFrequently:true}),P=BASE[state.mode],ix=state.mode==='light'?0:1;
+    const mono=!state.colors.length;
+    const cols=mono?[P.tx3,P.tx2]:Object.keys(ACC).filter(k=>state.colors.includes(k)).map(k=>ACC[k][ix]);
+    const drawBodies=()=>{for(const b of state.bodies)drawBody(c,W,H,b,P,state.mode);};
+    const opts=()=>{const rng=mulberry(state.seed);return{P,cols,mono,noise:makeNoise(rng),rng,density:state.density,scale:state.scale,drawBodies};};
+    if(state.style==='hills'){
+      STYLES.hills[1](c,W,H,opts());
+    }else{
+      const key=JSON.stringify([state.style,state.mode,cols,state.density,state.scale,state.seed,W,H]);
+      if(baseCache.key!==key){
+        const bc=baseCache.cv;bc.width=W;bc.height=H;
+        STYLES[state.style][1](bc.getContext('2d'),W,H,opts());
+        baseCache.key=key;
+      }
+      c.drawImage(baseCache.cv,0,0);
+      drawBodies();
+    }
+    const barH=SIZES[state.size][3];
+    if(barH&&state.barAlpha){c.fillStyle=rgba(barHex(state.barColor,state.mode),state.barAlpha/100);c.fillRect(0,0,W,barH);}
+    grain(c,W,H,state.grain,state.seed);
+    $('meta').textContent=`${W} × ${H} · ${fileName()}`;
+  });
+}
+
+function sync(){
+  for(const b of $('style').children)b.setAttribute('aria-pressed',b.dataset.v===state.style);
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===state.mode);
+  const ix=state.mode==='light'?0:1;
+  for(const b of $('colors').children){b.setAttribute('aria-pressed',state.colors.includes(b.dataset.v));b.style.background=ACC[b.dataset.v][ix];}
+  for(const k of ['density','scale','grain']){$(k).value=state[k];$(k+'Out').textContent=state[k];}
+  $('seed').value=state.seed;$('size').value=state.size;$('showbar').checked=state.showbar;
+  for(const b of $('barColor').children){b.setAttribute('aria-pressed',b.dataset.v===state.barColor);b.style.background=barHex(b.dataset.v,state.mode);}
+  $('barAlpha').value=state.barAlpha;$('barAlphaOut').textContent=state.barAlpha?state.barAlpha+'%':'transparant';
+  const [,,sH,barH]=SIZES[state.size];
+  const lock=state.view==='lock';
+  $('menubar').hidden=lock||!state.showbar||!barH;
+  $('menubar').style.height=(barH/sH*100)+'%';
+  syncBodies();syncLock();
+  save();render();
+}
+
+function syncBodies(){
+  const B=state.bodies;
+  if(state.sel>=B.length)state.sel=B.length-1;
+  const cnt={};
+  $('bodies').replaceChildren(...B.map((b,i)=>{
+    cnt[b.type]=(cnt[b.type]||0)+1;
+    const el=document.createElement('button');el.dataset.i=i;el.setAttribute('aria-pressed',i===state.sel);
+    el.textContent={sun:'☀ ',moon:'☾ ',planet:'◍ '}[b.type]+BODY_NAMES[b.type]+(B.filter(x=>x.type===b.type).length>1?' '+cnt[b.type]:'');
+    return el;
+  }));
+  const b=B[state.sel];
+  $('bodyEdit').hidden=!b;
+  const ring=$('selring');ring.hidden=!b;
+  if(!b)return;
+  for(const el of $('bType').children)el.setAttribute('aria-pressed',el.dataset.v===b.type);
+  $('bR').value=b.r*100;$('bROut').textContent=Math.round(b.r*100)+'%';
+  $('bSoft').value=b.soft;$('bSoftOut').textContent=b.soft+'%';
+  $('bGlow').value=b.glow;$('bGlowOut').textContent=b.glow;
+  $('bPhase').value=b.phase;$('bPhaseOut').textContent=b.phase===100?'vol':b.phase+'%';
+  $('bAngle').value=b.angle;$('bAngleOut').textContent=b.angle+'°';
+  $('bPhaseG').hidden=b.type!=='moon';
+  $('bAngleG').hidden=b.type==='sun';
+  for(const el of $('bColor').children){el.setAttribute('aria-pressed',el.dataset.v===b.color);el.style.background=barHex(el.dataset.v,state.mode);}
+  const [,W,H]=SIZES[state.size],m=Math.min(W,H),rr=b.r*m*(b.type==='planet'?1.15:1.1);
+  Object.assign(ring.style,{left:b.x*100+'%',top:b.y*100+'%',width:rr*2/W*100+'%',height:rr*2/H*100+'%'});
+}
+
+function syncLock(){
+  const lock=state.view==='lock';
+  for(const el of $('view').children)el.setAttribute('aria-pressed',el.dataset.v===state.view);
+  for(const el of $('lockText').children)el.setAttribute('aria-pressed',el.dataset.v===state.lockText);
+  $('lockOpts').hidden=$('lockName').hidden=!lock;
+  $('lockName').value=state.lockName;
+  const L=$('lock');L.hidden=!lock;
+  const light=state.lockText==='light';
+  L.style.setProperty('--lk',light?'rgba(255,255,255,.95)':'rgba(16,15,15,.88)');
+  L.style.setProperty('--lkGlass',light?'rgba(255,255,255,.22)':'rgba(16,15,15,.12)');
+  $('lkName').textContent=state.lockName||' ';
+  $('lkAv').textContent=(state.lockName||'?').trim().charAt(0).toUpperCase();
+  tick();
+}
+function tick(){
+  if(state.view!=='lock')return;
+  const d=new Date();
+  $('lkDate').textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+  $('lkTime').textContent=d.toLocaleTimeString('nl-NL',{hour:'numeric',minute:'2-digit'});
+}
+setInterval(tick,1000);
+// lettergrootte van het vergrendelscherm meeschalen met het voorbeeld
+new ResizeObserver(()=>$('lock').style.setProperty('--cw',cv.clientWidth/100+'px')).observe(cv);
+const set=patch=>{Object.assign(state,patch);sync();};
+
+for(const [k,[name]] of Object.entries(STYLES)){const b=document.createElement('button');b.dataset.v=k;b.textContent=name;$('style').append(b);}
+for(const k of Object.keys(ACC)){const b=document.createElement('button');b.className='sw';b.dataset.v=k;b.title=NAMES[k];b.setAttribute('aria-label',NAMES[k]);$('colors').append(b);}
+for(const [k,[name,w,h]] of Object.entries(SIZES)){const op=document.createElement('option');op.value=k;op.textContent=`${name} — ${w} × ${h}`;$('size').append(op);}
+
+$('style').onclick=e=>e.target.dataset.v&&set({style:e.target.dataset.v});
+$('mode').onclick=e=>e.target.dataset.v&&set({mode:e.target.dataset.v});
+$('colors').onclick=e=>{const v=e.target.dataset.v;if(!v)return;set({colors:state.colors.includes(v)?state.colors.filter(x=>x!==v):[...state.colors,v]});};
+for(const k of ['density','scale','grain'])$(k).oninput=e=>set({[k]:+e.target.value});
+$('seed').onchange=e=>set({seed:Math.max(1,Math.min(99999,+e.target.value||1))});
+$('reroll').onclick=()=>set({seed:1+Math.floor(Math.random()*99999)});
+$('size').onchange=e=>set({size:e.target.value});
+$('showbar').onchange=e=>set({showbar:e.target.checked});
+for(const k of BAR){const b=document.createElement('button');b.className='sw';b.dataset.v=k;const n=NAMES[k]||(k==='bg'?'ondergrond':'tekst');b.title=n;b.setAttribute('aria-label',n);$('barColor').append(b);}
+$('barColor').onclick=e=>e.target.dataset.v&&set({barColor:e.target.dataset.v,barAlpha:state.barAlpha||60});
+$('barAlpha').oninput=e=>set({barAlpha:+e.target.value});
+
+// --- hemellichamen: toevoegen, kiezen, aanpassen, slepen ---
+const selBody=()=>state.bodies[state.sel];
+const setBody=patch=>{const b=selBody();if(b){Object.assign(b,patch);sync();}};
+for(const el of document.querySelectorAll('[data-add]'))el.onclick=()=>{
+  const n=state.bodies.length;
+  state.bodies.push({...NEW_BODY[el.dataset.add],x:.3+(n*.17)%.5,y:.22+(n*.07)%.2});
+  set({sel:state.bodies.length-1});
+};
+$('bodies').onclick=e=>e.target.dataset.i&&set({sel:+e.target.dataset.i});
+$('bType').onclick=e=>e.target.dataset.v&&setBody({type:e.target.dataset.v});
+$('bR').oninput=e=>setBody({r:+e.target.value/100});
+for(const k of ['Soft','Glow','Phase','Angle'])$('b'+k).oninput=e=>setBody({[k.toLowerCase()]:+e.target.value});
+for(const k of BAR){const b=document.createElement('button');b.className='sw';b.dataset.v=k;const n=NAMES[k]||(k==='bg'?'ondergrond':'tekst');b.title=n;b.setAttribute('aria-label',n);$('bColor').append(b);}
+$('bColor').onclick=e=>e.target.dataset.v&&setBody({color:e.target.dataset.v});
+const delBody=()=>{if(!selBody())return;state.bodies.splice(state.sel,1);set({sel:Math.max(0,state.sel-1)});};
+$('bDel').onclick=delBody;
+
+let drag=null;
+const toFrac=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r];};
+const hitBody=e=>{
+  const [fx,fy,rect]=toFrac(e),[,W,H]=SIZES[state.size],m=Math.min(W,H),tol=12*W/rect.width;
+  for(let i=state.bodies.length-1;i>=0;i--){
+    const b=state.bodies[i],reach=b.r*m*(b.type==='planet'?1.3:1)+tol;
+    if(Math.hypot((fx-b.x)*W,(fy-b.y)*H)<=reach)return i;
+  }
+  return -1;
+};
+cv.addEventListener('pointerdown',e=>{
+  const i=hitBody(e);if(i<0)return;
+  const [fx,fy]=toFrac(e),b=state.bodies[i];
+  drag={dx:b.x-fx,dy:b.y-fy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
+  set({sel:i});
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag){cv.style.cursor=hitBody(e)>=0?'grab':'';return;}
+  const [fx,fy]=toFrac(e),cl=v=>Math.max(-.2,Math.min(1.2,v));
+  setBody({x:cl(fx+drag.dx),y:cl(fy+drag.dy)});
+});
+const endDrag=()=>{drag=null;cv.style.cursor='';};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+// --- voorbeeld: bureaublad of vergrendelscherm ---
+$('view').onclick=e=>e.target.dataset.v&&set({view:e.target.dataset.v});
+$('lockText').onclick=e=>e.target.dataset.v&&set({lockText:e.target.dataset.v});
+$('lockName').oninput=e=>set({lockName:e.target.value});
+
+function download(){
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');
+}
+$('save').onclick=download;
+addEventListener('keydown',e=>{
+  if(/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;
+  if(e.code==='Space'){e.preventDefault();$('reroll').click();}
+  if(e.key==='d'||e.key==='D')download();
+  // pijltjes en wissen werken op het gekozen hemellichaam, niet als een schuifje focus heeft
+  if(e.target.tagName==='INPUT'||!selBody())return;
+  const st=e.shiftKey?.05:.01,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+  if(mv){e.preventDefault();const b=selBody();setBody({x:b.x+mv[0],y:b.y+mv[1]});}
+  if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();delBody();}
+});
+
+sync();
+</script>
+</body>
+</html>

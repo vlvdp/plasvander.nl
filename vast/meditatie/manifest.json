@@ -1,0 +1,9 @@
+{
+  "name": "Meditatietimer",
+  "short_name": "Meditatie",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFCF0",
+  "theme_color": "#FFFCF0",
+  "icons": [{ "src": "icoon.png", "sizes": "512x512", "type": "image/png" }]
+}

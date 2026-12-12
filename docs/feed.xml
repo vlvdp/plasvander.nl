@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Vincent</title>
+<link href="https://plasvander.nl/"/>
+<link rel="self" href="https://plasvander.nl/feed.xml"/>
+<id>https://plasvander.nl/</id>
+<updated>2026-12-11T00:00:00Z</updated>
+<author><name>Vincent</name></author>
+<entry>
+<title>Hoe deze site werkt</title>
+<link href="https://plasvander.nl/hoe-deze-site-werkt"/>
+<id>https://plasvander.nl/hoe-deze-site-werkt</id>
+<updated>2026-12-11T00:00:00Z</updated>
+<summary>Markdown-bestanden, één script en verder niets.</summary>
+<content type="html">&lt;p&gt;Deze site is een map met tekstbestanden. Elk stuk is een Markdown-bestand met een titel en een datum. Eén script van een paar honderd regels maakt er HTML van, en een feed.&lt;/p&gt;
+&lt;p&gt;Er is geen beheeromgeving, geen database en geen dienst van een ander die meekijkt. Wil ik iets schrijven, dan maak ik een bestand aan:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;---
+titel: Hoe deze site werkt
+datum: 2026-12-11
+---&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Zo blijft wat ik schrijf van mij, en kan ik het over tien jaar nog lezen.&lt;/p&gt;</content>
+</entry>
+</feed>

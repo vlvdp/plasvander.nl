@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoe deze site werkt · Vincent</title>
+<meta name="description" content="Markdown-bestanden, één script en verder niets.">
+<meta name="theme-color" content="#161514">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Vincent" href="feed.xml">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+
+<header class="kop">
+  <a class="merk" href="index.html"><img class="stip" src="logo.svg" alt="" width="22" height="22">Vincent</a>
+  <nav class="menu">
+    <a href="index.html">Stukken</a>
+    <a href="projecten.html">Projecten</a>
+    <a href="over.html">Over</a>
+    <a href="nu.html">Nu</a>
+  </nav>
+</header>
+
+<main>
+<article class="stuk">
+<h1>Hoe deze site werkt</h1>
+<p class="label"><time datetime="2026-12-11">11 december 2026</time></p>
+<p>Deze site is een map met tekstbestanden. Elk stuk is een Markdown-bestand met een titel en een datum. Eén script van een paar honderd regels maakt er HTML van, en een feed.</p>
+<p>Er is geen beheeromgeving, geen database en geen dienst van een ander die meekijkt. Wil ik iets schrijven, dan maak ik een bestand aan:</p>
+<pre><code>---
+titel: Hoe deze site werkt
+datum: 2026-12-11
+---</code></pre>
+<p>Zo blijft wat ik schrijf van mij, en kan ik het over tien jaar nog lezen.</p>
+</article>
+</main>
+
+<footer>
+  <p class="label">Statische HTML. Geen cookies, geen tracking. <a href="feed.xml">Feed</a></p>
+</footer>
+
+</body>
+</html>
