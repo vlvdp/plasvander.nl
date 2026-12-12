@@ -64,7 +64,8 @@ a:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
   border-bottom: 1px solid var(--rand);
 }
 .merk { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; color: var(--tekst); text-decoration: none; }
-.merk:hover { color: var(--tekst); }
+.merk a, .merk a:hover { color: var(--tekst); text-decoration: none; }
+.ander .stip { margin-right: 0.3em; }
 .stip { width: 1.1em; height: 1.1em; margin-right: 0.45em; vertical-align: -0.2em; }
 .menu { margin-left: auto; display: flex; gap: 1.25rem; }
 .menu a { text-decoration: none; }
