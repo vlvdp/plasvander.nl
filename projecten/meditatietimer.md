@@ -8,8 +8,8 @@ open: meditatie/index.html
 open_tekst: Open de meditatietimer
 ---
 
-Een timer voor meditatie die alleen de tijd bewaakt. Je kiest hoe lang je wilt zitten: één bel aan het begin, drie aan het eind. Tijdens het zitten staat er niets anders dan de tijd.
+Een timer die alleen de tijd bewaakt. Eén bel aan het begin, drie aan het eind. Tijdens het zitten staat er niets anders dan de tijd.
 
-Elke zitting komt in een logboek, te downloaden als CSV. Het logboek staat alleen op je eigen apparaat.
+Elke zitting komt in een logboek op je eigen apparaat, te downloaden als CSV.
 
-Eén HTML-bestand. De bel is geen opname: de browser maakt de klank zelf. Het is een prototype.
+Eén HTML-bestand. De bel is geen opname: de browser maakt de klank zelf. Een prototype.

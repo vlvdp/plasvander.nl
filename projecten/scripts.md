@@ -6,12 +6,12 @@ beeld: scripts.png
 volgorde: 4
 ---
 
-Veel van wat ik maak, is geen app maar een script: een paar honderd regels die één terugkerende klus overnemen.
+Niet alles is een app. Vaak is een script genoeg: een paar honderd regels die één terugkerende klus overnemen.
 
 - **Mail-opruimer.** Houdt de inbox leeg en zet belangrijke data in de agenda.
 - **Bankscript.** Leest saldo en transacties en zet een rekening klaar als concept. Betalen doet het nooit zelf.
 - **Leeromgeving-sync.** Haalt lesmateriaal en het rooster op naar een eigen map.
-- **Linkscan.** Zoekt elke week kapotte links in mijn notities.
+- **Linkscan.** Zoekt elke week kapotte links in de notities.
 - **Nachtsync.** Legt elke nacht alle notities vast.
 - **Plansync.** Zet geplande trainingen op het horloge.
 

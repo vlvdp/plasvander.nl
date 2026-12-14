@@ -6,7 +6,7 @@ beeld: hovibase.jpg
 volgorde: 2
 ---
 
-Hovibase is de [wiki](wiki.html), omgebouwd voor een hoveniersbedrijf. Een tuin is een kaart, net als een plant, een ontwerp of een dag werk. Daaruit ontstaan de plattegrond, de onderhoudskalender en een overzicht voor de klant.
+De [wiki](wiki.html), omgebouwd voor een hoveniersbedrijf. Een tuin is een kaart, net als een plant, een ontwerp of een dag werk. Daaruit ontstaan de plattegrond, de onderhoudskalender en een overzicht voor de klant.
 
 De tuinen en klanten in de beelden zijn verzonnen.
 
@@ -16,12 +16,12 @@ De tuinen en klanten in de beelden zijn verzonnen.
 
 <figure><img src="beeld/hovibase-tekenen.jpg" alt="De tekenkaart: een tuin ingetekend op de luchtfoto, met de perceelgrenzen van het Kadaster eroverheen en links de onderdelen om te tekenen" loading="lazy"></figure>
 
-Je tekent de tuin op de luchtfoto: vlakken, lijnen en punten voor bomen. De perceelgrens komt uit de open gegevens van het Kadaster, de maten rekent de kaart zelf uit. De tekening is een GeoJSON-bestand.
+Je tekent de tuin op de luchtfoto: vlakken, lijnen en punten voor bomen. De perceelgrens komt van het Kadaster, de maten rekent de kaart zelf uit.
 
 ## Onderhoud
 
 <figure><img src="beeld/hovibase-onderhoud.jpg" alt="De onderhoudskalender: per plant een rij met gekleurde streepjes per maand voor bloei, oogsten, snoeien, mesten en planten" loading="lazy"></figure>
 
-De kalender wordt niet met de hand bijgehouden. Op de kaart van de appel staat wanneer je snoeit en oogst. Staat er een appel in de tuin, dan staat dat werk in de kalender van die tuin.
+Op de kaart van de appel staat wanneer je snoeit en oogst. Staat er een appel in de tuin, dan staat dat werk in de kalender.
 
 Dezelfde techniek als de wiki. Luchtfoto en percelen van PDOK.

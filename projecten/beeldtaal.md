@@ -6,7 +6,7 @@ beeld: beeldtaal.png
 volgorde: 2
 ---
 
-Mijn thuissysteem heeft kamers, ruimtes, mensen en een assistent. Die hadden elk een eigen plaatje, zonder verband. De beeldtaal maakt er één systeem van, met twee vormen: een cirkel en een halve cirkel.
+Een thuissysteem met kamers, ruimtes, mensen en een assistent. De beeldtaal tekent ze met twee vormen: een cirkel en een halve cirkel.
 
 ## De soorten
 
@@ -30,4 +30,4 @@ Iemand is een effen cirkel. Een kamer is een cirkel met een koepel erin. Een rui
 
 Boven is een dak: het systeem zelf. Onder is een kom: een plek. Links is gereedschap, rechts is beheer.
 
-Alles is een effen kleur, zonder tekst in het beeld. Eén script tekent alle beelden. Eerder had het systeem [een haasje](logos.html) als logo.
+Effen kleur, geen tekst. Eén script tekent alles. Eerder had het systeem [een haasje](logos.html) als logo.

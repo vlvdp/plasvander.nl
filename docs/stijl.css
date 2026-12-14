@@ -1,5 +1,5 @@
-/* Kopie van de stijl van werkdat.nl, met een ander accent (rood in plaats van oranje). Kleuren uit Vincents Zed-thema "Gruvbox Zwart", één accent.
-   Bladspiegel: één kolom van 40rem, gecentreerd. Voor- en achterkant delen dezelfde marges. */
+/* Eén stijl voor alle sites van Vincent: werkdat.nl (oranje), werkdat.io (geel) en deze (rood).
+   Kleuren uit zijn Zed-thema "Gruvbox Zwart", één accent. Bladspiegel: één kolom van 40rem, gecentreerd. */
 
 @font-face {
   font-family: "IBM Plex Sans";
@@ -71,7 +71,7 @@ a:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
 .menu a[aria-current] { color: var(--tekst); }
 
 /* Voorkant: korte tekst, dan de stukken per jaar */
-.intro { padding: 3.5rem 0 2.5rem; }
+.intro { padding: 3.5rem 0 3rem; }
 h1 {
   font-size: clamp(1.625rem, 6vw, 2.5rem);
   line-height: 1.2;

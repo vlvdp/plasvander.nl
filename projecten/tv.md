@@ -6,10 +6,10 @@ beeld: tv.png
 volgorde: 3
 ---
 
-Een slimme tv begint met het scherm van de fabrikant: aanbevelingen, reclame en apps die je niet gekozen hebt. Bij ons begint hij met een eigen scherm: zes tegels en een klok.
+Bij ons begint de tv met een eigen scherm: zes tegels en een klok. Geen aanbevelingen, geen reclame.
 
 ## Kijk
 
-Kijk is een eigen app voor de films en series van de eigen mediaserver. Eén scherm, te bedienen met de afstandsbediening. De app is ongeveer 50 kB gewone JavaScript, omdat een tv uit 2020 weinig aankan.
+Een eigen app voor de films en series van de mediaserver. Eén scherm, te bedienen met de afstandsbediening. Ongeveer 50 kB gewone JavaScript, want een tv uit 2020 kan weinig aan.
 
 Beide zijn web-apps voor Tizen, het systeem van de tv.

@@ -8,7 +8,7 @@ open: wallpaper/index.html
 open_tekst: Open de Flexoki-generator
 ---
 
-Mijn achtergronden maak ik zelf, met twee kleine generators. Je kiest een stijl en kleuren en slaat het beeld op in de maat van je eigen scherm.
+Twee kleine generators voor een achtergrond. Je kiest een stijl en kleuren en slaat het beeld op in de maat van je eigen scherm.
 
 ## Flexoki
 

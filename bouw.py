@@ -165,9 +165,10 @@ def bouw():
         lijst.append("</ul>")
     lijst = "\n".join(lijst) or "<p>Nog geen stukken.</p>"
 
-    # Voorkant: de tekst uit paginas/index.md, dan de lijst
+    # Voorkant: de tekst uit paginas/index.md als die er is, dan de lijst
     velden, tekst = lees(HIER / "paginas" / "index.md")
-    inhoud = f'<section class="intro">\n{markdown(tekst)}\n</section>\n<section class="groep">\n{lijst}\n</section>'
+    intro = f'<section class="intro">\n{markdown(tekst)}\n</section>\n' if tekst.strip() else ""
+    inhoud = f'{intro}<section class="groep">\n{lijst}\n</section>'
     pagina(sjabloon, "index.html", "", velden.get("beschrijving", ""), inhoud, "index.html")
 
     # Projecten: per groep een lijst met titel en één regel, elk met een eigen pagina.

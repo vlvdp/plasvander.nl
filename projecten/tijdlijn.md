@@ -7,15 +7,15 @@ volgorde: 5
 link: https://vlvdp.github.io/tijdlijn/
 ---
 
-De lange lijn is een interactieve geschiedenis van de wereld: 13,8 miljard jaar op één lijn. Hoe dichter bij nu, hoe meer ruimte de tijd krijgt.
+De geschiedenis van de wereld: 13,8 miljard jaar op één lijn. Hoe dichter bij nu, hoe meer ruimte de tijd krijgt.
 
-Er staan ruim elfhonderd kaarten in: momenten, mensen en rijken, met de verbanden ertussen. Dezelfde kaarten bekijk je op drie manieren.
+Momenten, mensen en rijken zijn kaarten, met de verbanden ertussen. Je bekijkt ze op drie manieren.
 
 ## Tijdlijn
 
 <figure><img src="beeld/tijdlijn/verhaal.jpg" alt="De tijdlijn ingezoomd op de Oudheid, met rechts het verhaal van het Romeinse Rijk" loading="lazy"></figure>
 
-Je sleept om te reizen en scrolt om te zoomen. Klik je op een kaart, dan lees je het verhaal en zie je wat ermee samenhangt.
+Slepen om te reizen, scrollen om te zoomen. Een kaart vertelt het verhaal en wat ermee samenhangt.
 
 ## Kaart
 

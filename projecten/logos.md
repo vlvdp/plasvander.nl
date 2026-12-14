@@ -6,15 +6,15 @@ beeld: logos.png
 volgorde: 1
 ---
 
-Logo's die ik maakte, voor anderen en voor mezelf. Ik begin met schetsen naast elkaar en laat dan weg, tot er één vorm en één kleur over is.
+Schetsen naast elkaar, en dan weglaten tot er één vorm en één kleur over is.
 
 ## Werkdat, 2026
 
-Het beeld hierboven komt uit de schetsen voor [Werkdat](https://werkdat.nl). Gekozen is de eenvoudigste: een effen oranje stip.
+Het beeld hierboven: schetsen voor [Werkdat](https://werkdat.nl). Het werd de eenvoudigste, een effen oranje stip.
 
 ## Het haasje, 2026
 
-Voor mijn thuissysteem: een burcht, het hol waar een hele familie woont. Daarom een haas, op de uitkijk.
+Voor thuis: een burcht, het hol waar een hele familie woont. Daarom een haas, op de uitkijk.
 
 <div class="rij vier">
 <img src="beeld/haasje/1-sketch-lookout.png" alt="Schets: een haas op de uitkijk" width="200" height="200" loading="lazy">
@@ -42,4 +42,4 @@ Voor een bakker: een monogram van de L en de B, ook op de bestelbus.
 
 <figure><img src="beeld/ispot.png" alt="Links een oogvlek onder de microscoop, in het midden een eerste concept, rechts de iSpot: een iPod met een oogvlek als draaiwiel" loading="lazy"></figure>
 
-Hier begon het. Een vriendin deed onderzoek naar oogvlekken: de ronde tekening op een vlindervleugel die op een oog lijkt. Haar idee: een iPod met een oogvlek als draaiwiel. Het idee is van haar, het beeld van mij; de iPod is een productfoto van Apple. Later is het gebruikt in presentaties aan Yale.
+Hier begon het. Een vriendin deed onderzoek naar oogvlekken: de ronde tekening op een vlindervleugel die op een oog lijkt. Haar idee: een iPod met een oogvlek als draaiwiel. Het idee is van haar, het beeld van mij; de iPod is een productfoto van Apple.
